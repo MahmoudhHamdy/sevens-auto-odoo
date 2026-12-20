@@ -73,7 +73,7 @@
                 <field name="revenue" sum="Revenue"/>
                 <field name="unit_cost" sum="Cost" optional="hide"/>
                 <field name="gross_margin" sum="Gross Margin"/>
-                <field name="margin_pct" widget="percentage" optional="show"/>
+                <field name="margin_pct" optional="show"/>
                 <field name="days_to_sell" optional="show"/>
                 <field name="state" widget="badge"/>
                 <field name="currency_id" column_invisible="1"/>

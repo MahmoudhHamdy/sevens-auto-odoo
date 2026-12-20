@@ -48,7 +48,7 @@
                 <field name="sale_price" sum="Revenue"/>
                 <field name="unit_cost" sum="Cost" optional="hide"/>
                 <field name="gross_margin" sum="Gross Margin"/>
-                <field name="margin_pct" widget="percentage" optional="show"/>
+                <field name="margin_pct" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'delivered'"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
@@ -93,7 +93,7 @@
                             <field name="payment_method"/>
                             <field name="unit_cost"/>
                             <field name="gross_margin"/>
-                            <field name="margin_pct" widget="percentage"/>
+                            <field name="margin_pct"/>
                         </group>
                     </group>
                     <group string="Trade-in">
