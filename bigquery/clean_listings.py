@@ -42,9 +42,11 @@ def norm(text):
 MODELS = {}
 for _make, (_ar, _country, _models) in CATALOG.items():
     # longest name first, so the most specific model wins
-    # (?!\d) keeps a "CX-50" from being read as a "CX-5"
+    # A name ending in a digit must not run on: "CX-50" is not a "CX-5",
+    # while "RX350" is still an "RX".
     MODELS[norm(_make)] = (_make, [
-        (re.compile(r"[^a-z0-9]*".join(norm(m[0])) + r"(?!\d)"), m[0])
+        (re.compile(r"[^a-z0-9]*".join(norm(m[0]))
+                    + (r"(?!\d)" if m[0][-1].isdigit() else "")), m[0])
         for m in sorted(_models, key=lambda m: -len(norm(m[0])))])
 
 
