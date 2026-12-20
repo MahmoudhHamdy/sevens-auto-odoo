@@ -6,7 +6,7 @@
 
 -- 1. Load check: compare with the totals clean_listings.py printed.
 SELECT COUNT(*)                            AS listings,
-       COUNTIF(catalog_model IS NOT NULL)  AS matched_to_catalogue,
+       COUNTIF(catalog_model != '')  AS matched_to_catalogue,
        SUM(price_usd)                      AS sum_price_usd,
        MIN(posting_date)                   AS first_ad,
        MAX(posting_date)                   AS last_ad
@@ -21,7 +21,7 @@ WITH base AS (
               WHEN age_years BETWEEN 7 AND 10  THEN 'c'
               WHEN age_years BETWEEN 11 AND 15 THEN 'd' END AS band
   FROM `analyticswarhouse1.car_market.listings`
-  WHERE catalog_model IS NOT NULL AND title_status = 'clean'
+  WHERE catalog_model != '' AND title_status = 'clean'
 ), med AS (
   SELECT catalog_make, catalog_model, band, COUNT(*) AS n,
          APPROX_QUANTILES(price_usd, 100)[OFFSET(50)] AS p50
@@ -65,7 +65,7 @@ WITH by_title AS (
          AVG(IF(title_status = 'rebuilt', price_usd, NULL)) AS avg_rebuilt,
          AVG(IF(title_status = 'clean',   price_usd, NULL)) AS avg_clean
   FROM `analyticswarhouse1.car_market.listings`
-  WHERE catalog_model IS NOT NULL
+  WHERE catalog_model != ''
   GROUP BY catalog_make, catalog_model, model_year
 )
 SELECT SUM(n_rebuilt) AS rebuilt_listings,
