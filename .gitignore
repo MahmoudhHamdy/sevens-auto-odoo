@@ -9,3 +9,4 @@ venv/
 Thumbs.db
 *.log
 data_generation/out/*.csv
+data_external/
