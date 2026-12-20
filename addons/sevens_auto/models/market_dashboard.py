@@ -137,6 +137,7 @@ class SevensMarketDashboard(models.AbstractModel):
                 "ref": v.name,
                 "name": "%s %s" % (v.model_year, v.model_id.display_name),
                 "branch": v.branch_id.name,
+                "segment": v.segment,
                 "band": b.value_band,
                 "days": days,
                 "cost": v.total_cost,
@@ -196,6 +197,7 @@ class SevensMarketDashboard(models.AbstractModel):
         if cheap:
             out.append({
                 "kind": "price", "title": _("Some strong cars are priced too low"),
+                "figure": "%.0f%%" % cheap[0]["gap"], "caption": cheap[0]["name"],
                 "text": _("These hold their value well, but we sell them below the market price: %s.",
                           ", ".join("%s (%.0f%%)" % (r["name"], r["gap"]) for r in cheap[:3])),
                 "action": _("Review these prices before the next sale."),
@@ -204,6 +206,8 @@ class SevensMarketDashboard(models.AbstractModel):
                 and kpis["days_low"] >= SLOWER * kpis["days_rest"]):
             out.append({
                 "kind": "speed", "title": _("The riskiest cars sell slowest"),
+                "figure": _("+%.0f days", round(kpis["days_low"]) - round(kpis["days_rest"])),
+                "caption": _("slower than the others"),
                 "text": _("Cars that lose value fast take %(low).0f days to sell. Others take %(rest).0f.",
                           low=kpis["days_low"], rest=kpis["days_rest"]),
                 "action": _("Discount these models earlier than the others."),
@@ -212,6 +216,8 @@ class SevensMarketDashboard(models.AbstractModel):
         if aged:
             out.append({
                 "kind": "stock", "title": _("Old stock costs money every month"),
+                "figure": "-{:,.0f} {}".format(kpis["aged_monthly"], self.env.company.currency_id.symbol or ""),
+                "caption": _("every month (estimate)"),
                 "text": _("Cars in stock for over %(days)s days: %(n)s. The market takes about "
                           "%(cost)s %(cur)s of their value each month.", n=len(aged), days=AGED_AFTER_DAYS,
                           cost="{:,.0f}".format(kpis["aged_monthly"]),
@@ -223,6 +229,7 @@ class SevensMarketDashboard(models.AbstractModel):
         if good:
             out.append({
                 "kind": "buy", "title": _("Safe models to buy more of"),
+                "figure": _("%.0f days", good[0]["days"]), "caption": _("to sell a %s", good[0]["name"]),
                 "text": _("These hold their value and sell faster than our average of %(days).0f days: "
                           "%(names)s.", names=names(good), days=kpis["days"]),
                 "action": _("Put them first on the buying list."),

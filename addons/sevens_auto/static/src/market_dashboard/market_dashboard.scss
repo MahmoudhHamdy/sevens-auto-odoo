@@ -1,3 +1,8 @@
+$sevens-blue: #257de0;
+$sevens-orange: #f47230;
+$sevens-red: #ec4647;
+$sevens-green: #008a17;
+
 .o_sevens_dashboard {
     .o_sevens_card {
         min-width: 0;
@@ -16,7 +21,7 @@
         gap: 1rem;
     }
     .o_sevens_tiles {
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     }
     .o_sevens_insights {
         grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -31,4 +36,189 @@
     td.text-end {
         font-variant-numeric: tabular-nums;
     }
+
+    // --- pictures -----------------------------------------------------
+    .o_sevens_blue { color: $sevens-blue; }
+    .o_sevens_orange { color: $sevens-orange; }
+    .o_sevens_gray { color: $o-gray-400; }
+
+    .o_sevens_car {
+        width: 34px;
+        flex: none;
+    }
+    .o_sevens_wheel {
+        fill: currentColor;
+        stroke: $o-view-background-color;
+        stroke-width: 2;
+    }
+
+    // below / above the market
+    .o_sevens_gauge {
+        position: relative;
+        height: 10px;
+        border-radius: 5px;
+        background: linear-gradient(to right, rgba($sevens-red, .55), $o-gray-200 50%, rgba($sevens-blue, .55));
+
+        .o_sevens_zero {
+            position: absolute;
+            left: 50%;
+            top: -3px;
+            width: 2px;
+            height: 16px;
+            margin-left: -1px;
+            background-color: $o-gray-600;
+        }
+        .o_sevens_marker {
+            position: absolute;
+            top: -4px;
+            width: 18px;
+            height: 18px;
+            margin-left: -9px;
+            border: 3px solid $o-view-background-color;
+            border-radius: 50%;
+            background-color: $o-gray-900;
+            box-shadow: 0 0 0 1px $o-gray-400;
+        }
+    }
+
+    // the longer the road, the slower the sale
+    .o_sevens_lane {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+
+        .o_sevens_road {
+            flex: 1;
+            border-bottom: 2px solid $o-gray-200;
+        }
+        .o_sevens_drive {
+            display: flex;
+            justify-content: flex-end;
+            min-width: 34px;
+            margin-bottom: -2px;
+            border-bottom: 2px solid currentColor;
+        }
+        .o_sevens_lane_label {
+            width: 7.5rem;
+            flex: none;
+        }
+    }
+
+    // margin, with the part that waiting takes
+    .o_sevens_meter {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+
+        .o_sevens_kept {
+            flex: 1;
+            border-radius: 4px 0 0 4px;
+            background-color: $sevens-blue;
+        }
+        .o_sevens_taken {
+            border-radius: 0 4px 4px 0;
+            background-color: $sevens-orange;
+        }
+    }
+
+    // one car for each car in stock
+    .o_sevens_lot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 4px;
+
+        .o_sevens_car { width: 20px; }
+    }
+
+    .o_sevens_insight {
+        padding: 0;
+        overflow: hidden;
+
+        .o_sevens_scene {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: .75rem 1.25rem;
+        }
+        .o_sevens_text { padding: 1rem 1.25rem; }
+        .o_sevens_figure {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        @each $kind, $color in (price: $sevens-red, speed: $sevens-orange, stock: $sevens-blue, buy: $sevens-green) {
+            &.o_sevens_#{$kind} {
+                .o_sevens_scene { background-color: rgba($color, .1); }
+                .o_sevens_picture { color: $color; }
+            }
+        }
+    }
+    .o_sevens_picture {
+        width: 84px;
+        flex: none;
+    }
+    .o_sevens_hole { fill: $o-view-background-color; }
+    .o_sevens_tag { fill: #fff; font-size: 16px; font-weight: 700; }
+    .o_sevens_check { stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .o_sevens_coin { fill: #f2a600; stroke: $o-view-background-color; stroke-width: 2; }
+
+    // the bar behind "Loss per month"
+    .o_sevens_loss {
+        display: block;
+        height: 4px;
+        margin: 4px 0 0 auto;
+        border-radius: 2px;
+        background-color: $sevens-orange;
+    }
+
+    // --- movement: plays once, and again when a card is pointed at -----
+    @media (prefers-reduced-motion: no-preference) {
+        .o_sevens_tiles > *, .o_sevens_insights > * {
+            animation: o_sevens_rise .5s ease-out backwards;
+            @for $i from 2 through 4 {
+                &:nth-child(#{$i}) { animation-delay: ($i - 1) * 90ms; }
+            }
+        }
+        .o_sevens_marker { transition: left .9s ease-out; animation: o_sevens_from_middle .9s ease-out; }
+        .o_sevens_drive { transition: width 1.2s ease-out; animation: o_sevens_grow 1.4s ease-out; }
+        .o_sevens_taken { transition: width .9s ease-out; animation: o_sevens_grow 1.2s .3s ease-out backwards; }
+        .o_sevens_loss { animation: o_sevens_grow .9s ease-out; }
+        .o_sevens_lot .o_sevens_car { animation: o_sevens_fade .3s ease-out backwards; }
+
+        .o_sevens_picture * { transform-box: fill-box; transform-origin: center; }
+        .o_sevens_swing { transform-origin: 90% 50%; animation: o_sevens_swing 1.6s .5s ease-in-out; }
+        .o_sevens_drop { animation: o_sevens_drop .8s .5s ease-in-out 2; }
+        .o_sevens_hand { transform-origin: 50% 100%; animation: o_sevens_turn 2s .5s ease-in-out; }
+        .o_sevens_coin {
+            animation: o_sevens_fall .7s ease-in backwards;
+            &:nth-of-type(3) { animation-delay: .5s; }
+            &:nth-of-type(4) { animation-delay: .8s; }
+            &:nth-of-type(5) { animation-delay: 1.1s; }
+        }
+        .o_sevens_arrive { animation: o_sevens_arrive 1s .3s ease-out backwards; }
+        .o_sevens_pop { animation: o_sevens_pop .5s 1.2s ease-out backwards; }
+
+        // a different name restarts the same movement
+        .o_sevens_insight:hover {
+            .o_sevens_swing { animation: o_sevens_swing_again 1.6s ease-in-out; }
+            .o_sevens_drop { animation: o_sevens_drop_again .8s ease-in-out 2; }
+            .o_sevens_hand { animation: o_sevens_turn_again 2s ease-in-out; }
+            .o_sevens_coin { animation-name: o_sevens_fall_again; }
+            .o_sevens_arrive { animation: o_sevens_arrive_again 1s ease-out; }
+            .o_sevens_pop { animation: o_sevens_pop_again .5s .9s ease-out backwards; }
+        }
+    }
+}
+
+@keyframes o_sevens_rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes o_sevens_fade { from { opacity: 0; } }
+@keyframes o_sevens_from_middle { from { left: 50%; } }
+@keyframes o_sevens_grow { from { width: 0; } }
+@each $again in ("", "_again") {
+    @keyframes o_sevens_swing#{$again} { 20% { transform: rotate(9deg); } 50% { transform: rotate(-7deg); } 80% { transform: rotate(3deg); } }
+    @keyframes o_sevens_drop#{$again} { 50% { transform: translateY(6px); } }
+    @keyframes o_sevens_turn#{$again} { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+    @keyframes o_sevens_fall#{$again} { from { opacity: 0; transform: translateY(-16px); } }
+    @keyframes o_sevens_arrive#{$again} { from { opacity: 0; transform: translateX(-40px); } }
+    @keyframes o_sevens_pop#{$again} { from { opacity: 0; transform: scale(0); } 70% { transform: scale(1.2); } }
 }

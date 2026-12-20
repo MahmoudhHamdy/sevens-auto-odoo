@@ -2,8 +2,8 @@
 <templates xml:space="preserve">
 
     <t t-name="sevens_auto.MarketChart">
-        <div class="position-relative w-100" t-att-style="'height:' + this.props.height + 'px'">
-            <canvas t-ref="this.chart.ref" role="img" t-att-aria-label="this.props.label"/>
+        <div class="position-relative w-100" t-ref="this.box" t-att-style="'height:' + this.props.height + 'px'">
+            <canvas t-if="this.state.seen" t-ref="this.chart.ref" role="img" t-att-aria-label="this.props.label"/>
         </div>
     </t>
 
@@ -44,32 +44,54 @@
                     <div class="o_sevens_grid o_sevens_tiles mb-3">
                         <div class="o_sevens_card">
                             <div class="text-muted">Our prices vs market</div>
-                            <div class="o_sevens_value" t-out="this.gap(this.data.kpis.gap)"/>
+                            <div class="o_sevens_value"><CountUp value="this.data.kpis.gap" digits="1" plus="true" suffix="'%'"/></div>
+                            <t t-if="this.data.kpis.gap !== false">
+                                <div class="o_sevens_gauge mt-2"><span class="o_sevens_zero"/><span class="o_sevens_marker" t-att-style="this.gaugeStyle"/></div>
+                                <div class="d-flex justify-content-between small text-muted mt-1 mb-2"><span>Below market</span><span>Above market</span></div>
+                            </t>
                             <div class="small text-muted"><t t-out="this.data.kpis.priced"/> sold cars, same model and age</div>
                         </div>
                         <div class="o_sevens_card">
                             <div class="text-muted">Days to sell fast-losing models</div>
-                            <div class="o_sevens_value" t-out="this.num(this.data.kpis.days_low)"/>
-                            <div class="small text-muted">Other models: <t t-out="this.num(this.data.kpis.days_rest)"/> days</div>
+                            <div class="o_sevens_value"><CountUp value="this.data.kpis.days_low"/></div>
+                            <div t-foreach="this.lanes" t-as="l" t-key="l.key" class="o_sevens_lane mt-1">
+                                <div class="o_sevens_road"><div t-att-class="'o_sevens_drive ' + l.color" t-att-style="l.style"><CarPicture/></div></div>
+                                <span class="o_sevens_lane_label small text-muted"><t t-out="l.label"/>: <t t-out="this.num(l.days)"/> days</span>
+                            </div>
                         </div>
                         <div class="o_sevens_card">
                             <div class="text-muted">Value lost while waiting</div>
-                            <div class="o_sevens_value"><t t-out="this.num(this.data.kpis.loss, 1)"/>%</div>
-                            <div class="small text-muted">Estimate. Our margin is <t t-out="this.num(this.data.kpis.margin, 1)"/>%</div>
+                            <div class="o_sevens_value"><CountUp value="this.data.kpis.loss" digits="1" suffix="'%'"/></div>
+                            <t t-if="this.data.kpis.margin !== false">
+                                <div class="o_sevens_meter mt-2"><span class="o_sevens_kept"/><span class="o_sevens_taken" t-att-style="this.takenStyle"/></div>
+                                <div class="d-flex justify-content-between small text-muted mt-1">
+                                    <span>Our margin: <t t-out="this.num(this.data.kpis.margin, 1)"/>%</span><span>Lost (estimate)</span>
+                                </div>
+                            </t>
                         </div>
                         <div class="o_sevens_card">
                             <div class="text-muted">Stock over <t t-out="this.data.aged_after"/> days, today</div>
-                            <div class="o_sevens_value"><t t-out="this.data.kpis.aged"/> of <t t-out="this.data.kpis.stock"/></div>
+                            <div class="o_sevens_value"><CountUp value="this.data.kpis.aged"/> of <t t-out="this.data.kpis.stock"/></div>
+                            <div class="o_sevens_lot my-1">
+                                <span t-foreach="this.lot" t-as="c" t-key="c.id" t-att-style="c.style" t-att-title="c.name"
+                                      t-att-class="c.aged ? 'o_sevens_orange' : 'o_sevens_gray'"><CarPicture segment="c.segment"/></span>
+                            </div>
                             <div class="small text-muted"><t t-out="this.money(this.data.kpis.aged_cost)"/> of our money</div>
                         </div>
                     </div>
 
                     <h2 class="h5 mt-4" t-if="this.data.insights.length">What to do now</h2>
                     <div class="o_sevens_grid o_sevens_insights mb-3">
-                        <div t-foreach="this.data.insights" t-as="i" t-key="i.kind" class="o_sevens_card">
-                            <div class="fw-bold mb-1"><i class="oi me-2 text-muted" t-att-data-icon="this.icon(i)"/><t t-out="i.title"/></div>
-                            <div t-out="i.text"/>
-                            <div class="mt-2 fw-bold"><i class="oi me-2 text-muted" data-icon="arrow_forward"/><t t-out="i.action"/></div>
+                        <div t-foreach="this.data.insights" t-as="i" t-key="i.kind" t-att-class="'o_sevens_card o_sevens_insight o_sevens_' + i.kind">
+                            <div class="o_sevens_scene">
+                                <InsightPicture kind="i.kind"/>
+                                <div><div class="o_sevens_figure" t-out="i.figure"/><div class="small text-muted" t-out="i.caption"/></div>
+                            </div>
+                            <div class="o_sevens_text">
+                                <div class="fw-bold mb-1" t-out="i.title"/>
+                                <div t-out="i.text"/>
+                                <div class="mt-2 fw-bold"><i class="oi me-2 text-muted" data-icon="arrow_forward"/><t t-out="i.action"/></div>
+                            </div>
                         </div>
                     </div>
 
@@ -78,7 +100,7 @@
                             <h2 class="h5 mb-1">Are our prices right?</h2>
                             <div class="text-muted mb-2">Red: we sell below the market. Blue: above it.
                                 Models with <t t-out="this.data.min_priced"/> or more compared sales.</div>
-                            <MarketChart t-if="this.priceRows.length" config="this.priceChart"
+                            <MarketChart t-if="this.priceRows.length" config="this.config('priceChart')"
                                          height="70 + this.priceRows.length * 34"
                                          label="'Our price against the market price, by model. The same numbers are in the table below.'"/>
                             <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
@@ -87,14 +109,14 @@
                             <div class="o_sevens_card">
                                 <h2 class="h5 mb-1">Which models are safe, and which are a risk?</h2>
                                 <div class="text-muted mb-2">Best place: low and to the right.</div>
-                                <MarketChart t-if="this.speedRows.length" config="this.speedChart" height="340"
+                                <MarketChart t-if="this.speedRows.length" config="this.config('speedChart')" height="340"
                                              label="'Value kept on the market against our days to sell, by model. The same numbers are in the table below.'"/>
                                 <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
                             </div>
                             <div class="o_sevens_card">
                                 <h2 class="h5 mb-1">How much margin does waiting cost?</h2>
                                 <div class="text-muted mb-2">The models that lose the most before we sell them.</div>
-                                <MarketChart t-if="this.lossRows.length" config="this.lossChart"
+                                <MarketChart t-if="this.lossRows.length" config="this.config('lossChart')"
                                              height="90 + this.lossRows.length * 36"
                                              label="'Our margin and the estimated value lost before sale, by model. The same numbers are in the table below.'"/>
                                 <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
@@ -114,14 +136,15 @@
                                 </tr></thead>
                                 <tbody>
                                     <tr t-foreach="this.agedCars" t-as="c" t-key="c.id">
-                                        <td><a href="#" t-on-click.prevent="() => this.openCar(c)" t-out="c.name"/>
+                                        <td><span t-att-class="'me-2 ' + (c.band === 'low' ? 'o_sevens_orange' : 'o_sevens_gray')"><CarPicture segment="c.segment"/></span>
+                                            <a href="#" t-on-click.prevent="() => this.openCar(c)" t-out="c.name"/>
                                             <span class="text-muted ms-2" t-out="c.ref"/></td>
                                         <td t-out="c.branch"/>
                                         <td t-out="this.band(c)"/>
                                         <td class="text-end" t-out="this.num(c.days)"/>
                                         <td class="text-end" t-out="this.money(c.cost)"/>
                                         <td class="text-end" t-out="this.money(c.lost)"/>
-                                        <td class="text-end fw-bold" t-out="this.money(c.monthly)"/>
+                                        <td class="text-end fw-bold"><t t-out="this.money(c.monthly)"/><span class="o_sevens_loss" t-att-style="this.lossStyle(c)"/></td>
                                     </tr>
                                 </tbody>
                             </table>

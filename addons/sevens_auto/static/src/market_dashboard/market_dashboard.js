@@ -1,10 +1,11 @@
-import { Component, onWillStart, proxy, t, useProps } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, proxy, signal, t, useProps } from "@odoo/owl";
 import { cookie } from "@web/core/browser/cookie";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useChart } from "@web/core/utils/chart_hook";
 import { useService } from "@web/core/utils/hooks";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { CALM, CarPicture, CountUp, InsightPicture } from "./pictures";
 
 const DARK = cookie.get("color_scheme") === "dark";
 const COLORS = DARK
@@ -21,7 +22,15 @@ const ADVICE = {
     keep_few: { label: _t("Keep few"), icon: "remove", cls: "text-bg-warning" },
 };
 const BANDS = { high: _t("Holds value"), medium: _t("Average"), low: _t("Loses value fast") };
-const ICONS = { price: "payments", speed: "schedule", stock: "directions_car", buy: "shopping_cart" };
+
+/** Marks appear one after the other, only when a chart is first drawn. */
+const ENTER = CALM
+    ? false
+    : {
+          duration: 800,
+          easing: "easeOutQuart",
+          delay: (ctx) => (ctx.type === "data" && ctx.mode === "default" ? ctx.dataIndex * 35 : 0),
+      };
 
 const signed = (v) => `${v > 0 ? "+" : ""}${v.toFixed(0)}%`;
 
@@ -114,11 +123,31 @@ export class MarketChart extends Component {
     static template = "sevens_auto.MarketChart";
     props = useProps({ config: t.object(), height: t.number(), label: t.string() });
     chart = useChart(() => this.props.config);
+    box = signal.ref();
+    state = proxy({ seen: CALM });
+
+    setup() {
+        // draw the chart when the user reaches it, so its entrance is not missed
+        const show = () => (this.state.seen = true);
+        const observer = new IntersectionObserver(
+            (entries) => entries.some((e) => e.isIntersecting) && show(),
+            { threshold: 0.15 }
+        );
+        let timer;
+        onMounted(() => {
+            observer.observe(this.box());
+            timer = setTimeout(show, 5000); // printing must never miss a chart
+        });
+        onWillUnmount(() => {
+            observer.disconnect();
+            clearTimeout(timer);
+        });
+    }
 }
 
 export class MarketDashboard extends Component {
     static template = "sevens_auto.MarketDashboard";
-    static components = { MarketChart };
+    static components = { CarPicture, CountUp, InsightPicture, MarketChart };
     props = useProps(standardActionServiceProps);
 
     setup() {
@@ -182,8 +211,42 @@ export class MarketDashboard extends Component {
     band(row) {
         return BANDS[row.band] || "–";
     }
-    icon(insight) {
-        return ICONS[insight.kind];
+    /** The same data keeps the same chart, so a chart only moves for new data. */
+    config(name) {
+        if (this.configsFor !== this.state.data) {
+            this.configsFor = this.state.data;
+            this.configs = {};
+        }
+        return (this.configs[name] ??= this[name]);
+    }
+
+    // --- pictures in the tiles ----------------------------------------
+    get gaugeStyle() {
+        const gap = Math.max(-30, Math.min(30, this.data.kpis.gap));
+        return `left: ${50 + (gap / 30) * 48}%`;
+    }
+    get lanes() {
+        const { days_low, days_rest } = this.data.kpis;
+        const longest = Math.max(days_low, days_rest, 1);
+        return [
+            { key: "low", label: _t("Risky"), days: days_low, color: "o_sevens_orange" },
+            { key: "rest", label: _t("Others"), days: days_rest, color: "o_sevens_blue" },
+        ]
+            .filter((l) => l.days !== false)
+            .map((l) => ({ ...l, style: `width: ${(100 * l.days) / longest}%` }));
+    }
+    get takenStyle() {
+        const { loss, margin } = this.data.kpis;
+        return `width: ${margin > 0 ? Math.min(100, (100 * loss) / margin) : 0}%`;
+    }
+    /** One picture per car in stock, the old ones first. */
+    get lot() {
+        return [...this.data.cars]
+            .sort((a, b) => b.aged - a.aged)
+            .map((c, i) => ({ ...c, style: `animation-delay: ${i * 35}ms` }));
+    }
+    lossStyle(car) {
+        return `width: ${(100 * car.monthly) / Math.max(1, ...this.agedCars.map((c) => c.monthly))}%`;
     }
     get agedCars() {
         return this.data.cars.filter((c) => c.aged).slice(0, 8);
@@ -223,7 +286,7 @@ export class MarketDashboard extends Component {
             options: {
                 indexAxis: "y",
                 maintainAspectRatio: false,
-                animation: false,
+                animation: ENTER,
                 interaction: { mode: "index", axis: "y", intersect: false },
                 scales: {
                     x: this.axis(_t("Our price compared with the market price"), {
@@ -282,7 +345,7 @@ export class MarketDashboard extends Component {
             },
             options: {
                 maintainAspectRatio: false,
-                animation: false,
+                animation: ENTER,
                 scales: {
                     x: this.axis(_t("Value kept at 7-10 years (market)"), {
                         ticks: { callback: (v) => `${v}%` },
@@ -340,7 +403,7 @@ export class MarketDashboard extends Component {
             options: {
                 indexAxis: "y",
                 maintainAspectRatio: false,
-                animation: false,
+                animation: ENTER,
                 interaction: { mode: "index", axis: "y", intersect: false },
                 scales: {
                     x: this.axis(_t("% of the car's price"), {
