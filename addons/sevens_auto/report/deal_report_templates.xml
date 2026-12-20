@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_sevens_deal_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.customer_id.lang or 'en_US')"/>
+            <div class="page">
+                <h2 class="text-center">Vehicle Sales Contract / عقد بيع مركبة</h2>
+                <h4 class="text-center text-muted"><span t-field="doc.name"/></h4>
+
+                <div class="row mt-4">
+                    <div class="col-6">
+                        <strong>Buyer / المشتري</strong>
+                        <div t-field="doc.customer_id"
+                             t-options='{"widget": "contact", "fields": ["name", "address", "phone"], "no_marker": true}'/>
+                    </div>
+                    <div class="col-6">
+                        <strong>Showroom / المعرض</strong>
+                        <div><span t-field="doc.branch_id.name"/></div>
+                        <div><span t-field="doc.branch_id.city"/></div>
+                        <div>Date / التاريخ: <span t-field="doc.deal_date"/></div>
+                        <div>Salesperson / المندوب: <span t-field="doc.salesperson_id.name"/></div>
+                    </div>
+                </div>
+
+                <h4 class="mt-4">Vehicle Details / بيانات المركبة</h4>
+                <table class="table table-sm table-bordered">
+                    <tbody>
+                        <tr>
+                            <th style="width:25%">Make &amp; Model / النوع</th>
+                            <td>
+                                <span t-field="doc.vehicle_id.make_id.name"/>
+                                <span t-field="doc.vehicle_id.model_id.name"/>
+                            </td>
+                            <th style="width:25%">Model Year / الموديل</th>
+                            <td><span t-field="doc.vehicle_id.model_year"/></td>
+                        </tr>
+                        <tr>
+                            <th>VIN / رقم الهيكل</th>
+                            <td><span t-field="doc.vehicle_id.vin"/></td>
+                            <th>Plate / رقم اللوحة</th>
+                            <td><span t-field="doc.vehicle_id.plate_number"/></td>
+                        </tr>
+                        <tr>
+                            <th>Mileage / الممشى</th>
+                            <td><span t-field="doc.vehicle_id.mileage_km"/> km</td>
+                            <th>Colour / اللون</th>
+                            <td><span t-field="doc.vehicle_id.exterior_color"/></td>
+                        </tr>
+                        <tr>
+                            <th>Condition / الحالة</th>
+                            <td><span t-field="doc.vehicle_id.condition"/></td>
+                            <th>Specification / المواصفات</th>
+                            <td><span t-field="doc.vehicle_id.origin"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 class="mt-4">Financial Terms / الشروط المالية</h4>
+                <table class="table table-sm table-bordered">
+                    <tbody>
+                        <tr>
+                            <th style="width:50%">Asking Price / السعر المعروض</th>
+                            <td class="text-end"><span t-field="doc.list_price"/></td>
+                        </tr>
+                        <tr>
+                            <th>Discount / الخصم</th>
+                            <td class="text-end"><span t-field="doc.discount_amount"/></td>
+                        </tr>
+                        <tr t-if="doc.has_trade_in">
+                            <th>Trade-in Allowance / قيمة التبديل</th>
+                            <td class="text-end"><span t-field="doc.trade_in_value"/></td>
+                        </tr>
+                        <tr>
+                            <th>Payment Method / طريقة الدفع</th>
+                            <td class="text-end"><span t-field="doc.payment_method"/></td>
+                        </tr>
+                        <tr class="table-active">
+                            <th><strong>Net Sale Price / صافي سعر البيع</strong></th>
+                            <td class="text-end"><strong><span t-field="doc.sale_price"/></strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="mt-4 small">
+                    The buyer confirms having inspected the vehicle and accepts it in its current condition.
+                    <br/>
+                    يقر المشتري بأنه عاين المركبة وقبلها على حالتها الراهنة.
+                </p>
+
+                <div class="row mt-5">
+                    <div class="col-6">
+                        <p>Buyer signature / توقيع المشتري</p>
+                        <p>_____________________________</p>
+                    </div>
+                    <div class="col-6">
+                        <p>For the showroom / عن المعرض</p>
+                        <p>_____________________________</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_sevens_deal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="sevens_auto.report_sevens_deal_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

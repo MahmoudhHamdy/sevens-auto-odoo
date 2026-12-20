@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sevens_vehicle_agent,sevens.vehicle.agent,model_sevens_vehicle,group_sevens_agent,1,1,1,0
+access_sevens_vehicle_manager,sevens.vehicle.manager,model_sevens_vehicle,group_sevens_manager,1,1,1,1
+access_sevens_vehicle_cost_agent,sevens.vehicle.cost.agent,model_sevens_vehicle_cost,group_sevens_agent,1,1,1,0
+access_sevens_vehicle_cost_manager,sevens.vehicle.cost.manager,model_sevens_vehicle_cost,group_sevens_manager,1,1,1,1
+access_sevens_deal_agent,sevens.deal.agent,model_sevens_deal,group_sevens_agent,1,1,1,0
+access_sevens_deal_manager,sevens.deal.manager,model_sevens_deal,group_sevens_manager,1,1,1,1
+access_sevens_make_agent,sevens.vehicle.make.agent,model_sevens_vehicle_make,group_sevens_agent,1,0,0,0
+access_sevens_make_manager,sevens.vehicle.make.manager,model_sevens_vehicle_make,group_sevens_manager,1,1,1,1
+access_sevens_model_agent,sevens.vehicle.model.agent,model_sevens_vehicle_model,group_sevens_agent,1,0,0,0
+access_sevens_model_manager,sevens.vehicle.model.manager,model_sevens_vehicle_model,group_sevens_manager,1,1,1,1
+access_sevens_branch_agent,sevens.branch.agent,model_sevens_branch,group_sevens_agent,1,0,0,0
+access_sevens_branch_manager,sevens.branch.manager,model_sevens_branch,group_sevens_manager,1,1,1,1
+access_sevens_sales_report_agent,sevens.sales.report.agent,model_sevens_sales_report,group_sevens_agent,1,0,0,0
+access_sevens_sales_report_manager,sevens.sales.report.manager,model_sevens_sales_report,group_sevens_manager,1,0,0,0

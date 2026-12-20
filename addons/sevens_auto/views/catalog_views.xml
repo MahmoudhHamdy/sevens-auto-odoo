@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sevens_make_list" model="ir.ui.view">
+        <field name="name">sevens.vehicle.make.list</field>
+        <field name="model">sevens.vehicle.make</field>
+        <field name="arch" type="xml">
+            <list string="Makes" editable="bottom">
+                <field name="name"/>
+                <field name="name_ar"/>
+                <field name="country_of_origin"/>
+                <field name="model_count" string="Models"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sevens_model_list" model="ir.ui.view">
+        <field name="name">sevens.vehicle.model.list</field>
+        <field name="model">sevens.vehicle.model</field>
+        <field name="arch" type="xml">
+            <list string="Models" editable="bottom">
+                <field name="make_id"/>
+                <field name="name"/>
+                <field name="name_ar"/>
+                <field name="segment"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sevens_model_search" model="ir.ui.view">
+        <field name="name">sevens.vehicle.model.search</field>
+        <field name="model">sevens.vehicle.model</field>
+        <field name="arch" type="xml">
+            <search string="Models">
+                <field name="name"/>
+                <field name="make_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/>
+                    <filter name="g_segment" string="Segment" context="{'group_by': 'segment'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sevens_branch_list" model="ir.ui.view">
+        <field name="name">sevens.branch.list</field>
+        <field name="model">sevens.branch</field>
+        <field name="arch" type="xml">
+            <list string="Showrooms" editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="name_ar"/>
+                <field name="city"/>
+                <field name="manager_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_sevens_make" model="ir.actions.act_window">
+        <field name="name">Makes</field>
+        <field name="res_model">sevens.vehicle.make</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_sevens_model" model="ir.actions.act_window">
+        <field name="name">Models</field>
+        <field name="res_model">sevens.vehicle.model</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_sevens_model_search"/>
+        <field name="context">{'search_default_g_make': 1}</field>
+    </record>
+
+    <record id="action_sevens_branch" model="ir.actions.act_window">
+        <field name="name">Showrooms</field>
+        <field name="res_model">sevens.branch</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

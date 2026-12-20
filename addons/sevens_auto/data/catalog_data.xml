@@ -1,0 +1,525 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Showrooms -->
+        <record id="branch_med_01" model="sevens.branch">
+            <field name="name">Sultanah Main Showroom</field>
+            <field name="name_ar">معرض السلطانة الرئيسي</field>
+            <field name="code">MED-01</field>
+            <field name="city">Al Madinah</field>
+        </record>
+        <record id="branch_med_02" model="sevens.branch">
+            <field name="name">Quba Branch</field>
+            <field name="name_ar">فرع قباء</field>
+            <field name="code">MED-02</field>
+            <field name="city">Al Madinah</field>
+        </record>
+        <record id="branch_med_03" model="sevens.branch">
+            <field name="name">King Abdullah Rd Branch</field>
+            <field name="name_ar">فرع طريق الملك عبدالله</field>
+            <field name="code">MED-03</field>
+            <field name="city">Al Madinah</field>
+        </record>
+
+        <!-- Makes -->
+        <record id="make_toyota" model="sevens.vehicle.make">
+            <field name="name">Toyota</field>
+            <field name="name_ar">تويوتا</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+        <record id="make_hyundai" model="sevens.vehicle.make">
+            <field name="name">Hyundai</field>
+            <field name="name_ar">هيونداي</field>
+            <field name="country_of_origin">South Korea</field>
+        </record>
+        <record id="make_nissan" model="sevens.vehicle.make">
+            <field name="name">Nissan</field>
+            <field name="name_ar">نيسان</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+        <record id="make_kia" model="sevens.vehicle.make">
+            <field name="name">Kia</field>
+            <field name="name_ar">كيا</field>
+            <field name="country_of_origin">South Korea</field>
+        </record>
+        <record id="make_chevrolet" model="sevens.vehicle.make">
+            <field name="name">Chevrolet</field>
+            <field name="name_ar">شيفروليه</field>
+            <field name="country_of_origin">USA</field>
+        </record>
+        <record id="make_ford" model="sevens.vehicle.make">
+            <field name="name">Ford</field>
+            <field name="name_ar">فورد</field>
+            <field name="country_of_origin">USA</field>
+        </record>
+        <record id="make_gmc" model="sevens.vehicle.make">
+            <field name="name">GMC</field>
+            <field name="name_ar">جي ام سي</field>
+            <field name="country_of_origin">USA</field>
+        </record>
+        <record id="make_lexus" model="sevens.vehicle.make">
+            <field name="name">Lexus</field>
+            <field name="name_ar">لكزس</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+        <record id="make_honda" model="sevens.vehicle.make">
+            <field name="name">Honda</field>
+            <field name="name_ar">هوندا</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+        <record id="make_mazda" model="sevens.vehicle.make">
+            <field name="name">Mazda</field>
+            <field name="name_ar">مازدا</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+        <record id="make_mitsubishi" model="sevens.vehicle.make">
+            <field name="name">Mitsubishi</field>
+            <field name="name_ar">ميتسوبيشي</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+        <record id="make_mg" model="sevens.vehicle.make">
+            <field name="name">MG</field>
+            <field name="name_ar">ام جي</field>
+            <field name="country_of_origin">China</field>
+        </record>
+        <record id="make_changan" model="sevens.vehicle.make">
+            <field name="name">Changan</field>
+            <field name="name_ar">شانجان</field>
+            <field name="country_of_origin">China</field>
+        </record>
+        <record id="make_geely" model="sevens.vehicle.make">
+            <field name="name">Geely</field>
+            <field name="name_ar">جيلي</field>
+            <field name="country_of_origin">China</field>
+        </record>
+        <record id="make_isuzu" model="sevens.vehicle.make">
+            <field name="name">Isuzu</field>
+            <field name="name_ar">ايسوزو</field>
+            <field name="country_of_origin">Japan</field>
+        </record>
+
+        <!-- Models -->
+        <record id="model_toyota_camry" model="sevens.vehicle.model">
+            <field name="name">Camry</field>
+            <field name="name_ar">كامري</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_toyota_corolla" model="sevens.vehicle.model">
+            <field name="name">Corolla</field>
+            <field name="name_ar">كورولا</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_toyota_yaris" model="sevens.vehicle.model">
+            <field name="name">Yaris</field>
+            <field name="name_ar">يارس</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_toyota_land_cruiser" model="sevens.vehicle.model">
+            <field name="name">Land Cruiser</field>
+            <field name="name_ar">لاند كروزر</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_toyota_prado" model="sevens.vehicle.model">
+            <field name="name">Prado</field>
+            <field name="name_ar">برادو</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_toyota_fortuner" model="sevens.vehicle.model">
+            <field name="name">Fortuner</field>
+            <field name="name_ar">فورتشنر</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_toyota_rav4" model="sevens.vehicle.model">
+            <field name="name">RAV4</field>
+            <field name="name_ar">راف فور</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_toyota_hilux" model="sevens.vehicle.model">
+            <field name="name">Hilux</field>
+            <field name="name_ar">هايلكس</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_toyota_innova" model="sevens.vehicle.model">
+            <field name="name">Innova</field>
+            <field name="name_ar">اينوفا</field>
+            <field name="make_id" ref="make_toyota"/>
+            <field name="segment">van</field>
+        </record>
+        <record id="model_hyundai_elantra" model="sevens.vehicle.model">
+            <field name="name">Elantra</field>
+            <field name="name_ar">النترا</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_hyundai_accent" model="sevens.vehicle.model">
+            <field name="name">Accent</field>
+            <field name="name_ar">اكسنت</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_hyundai_sonata" model="sevens.vehicle.model">
+            <field name="name">Sonata</field>
+            <field name="name_ar">سوناتا</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_hyundai_tucson" model="sevens.vehicle.model">
+            <field name="name">Tucson</field>
+            <field name="name_ar">توسان</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_hyundai_santa_fe" model="sevens.vehicle.model">
+            <field name="name">Santa Fe</field>
+            <field name="name_ar">سنتافي</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_hyundai_creta" model="sevens.vehicle.model">
+            <field name="name">Creta</field>
+            <field name="name_ar">كريتا</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_hyundai_h1" model="sevens.vehicle.model">
+            <field name="name">H1</field>
+            <field name="name_ar">اتش 1</field>
+            <field name="make_id" ref="make_hyundai"/>
+            <field name="segment">van</field>
+        </record>
+        <record id="model_nissan_sunny" model="sevens.vehicle.model">
+            <field name="name">Sunny</field>
+            <field name="name_ar">صني</field>
+            <field name="make_id" ref="make_nissan"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_nissan_altima" model="sevens.vehicle.model">
+            <field name="name">Altima</field>
+            <field name="name_ar">التيما</field>
+            <field name="make_id" ref="make_nissan"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_nissan_patrol" model="sevens.vehicle.model">
+            <field name="name">Patrol</field>
+            <field name="name_ar">باترول</field>
+            <field name="make_id" ref="make_nissan"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_nissan_x_trail" model="sevens.vehicle.model">
+            <field name="name">X-Trail</field>
+            <field name="name_ar">اكس تريل</field>
+            <field name="make_id" ref="make_nissan"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_nissan_navara" model="sevens.vehicle.model">
+            <field name="name">Navara</field>
+            <field name="name_ar">نافارا</field>
+            <field name="make_id" ref="make_nissan"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_nissan_urvan" model="sevens.vehicle.model">
+            <field name="name">Urvan</field>
+            <field name="name_ar">اورفان</field>
+            <field name="make_id" ref="make_nissan"/>
+            <field name="segment">van</field>
+        </record>
+        <record id="model_kia_cerato" model="sevens.vehicle.model">
+            <field name="name">Cerato</field>
+            <field name="name_ar">سيراتو</field>
+            <field name="make_id" ref="make_kia"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_kia_rio" model="sevens.vehicle.model">
+            <field name="name">Rio</field>
+            <field name="name_ar">ريو</field>
+            <field name="make_id" ref="make_kia"/>
+            <field name="segment">hatchback</field>
+        </record>
+        <record id="model_kia_pegas" model="sevens.vehicle.model">
+            <field name="name">Pegas</field>
+            <field name="name_ar">بيجاس</field>
+            <field name="make_id" ref="make_kia"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_kia_sportage" model="sevens.vehicle.model">
+            <field name="name">Sportage</field>
+            <field name="name_ar">سبورتاج</field>
+            <field name="make_id" ref="make_kia"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_kia_sorento" model="sevens.vehicle.model">
+            <field name="name">Sorento</field>
+            <field name="name_ar">سورينتو</field>
+            <field name="make_id" ref="make_kia"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_kia_carnival" model="sevens.vehicle.model">
+            <field name="name">Carnival</field>
+            <field name="name_ar">كرنفال</field>
+            <field name="make_id" ref="make_kia"/>
+            <field name="segment">van</field>
+        </record>
+        <record id="model_chevrolet_malibu" model="sevens.vehicle.model">
+            <field name="name">Malibu</field>
+            <field name="name_ar">ماليبو</field>
+            <field name="make_id" ref="make_chevrolet"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_chevrolet_captiva" model="sevens.vehicle.model">
+            <field name="name">Captiva</field>
+            <field name="name_ar">كابتيفا</field>
+            <field name="make_id" ref="make_chevrolet"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_chevrolet_tahoe" model="sevens.vehicle.model">
+            <field name="name">Tahoe</field>
+            <field name="name_ar">تاهو</field>
+            <field name="make_id" ref="make_chevrolet"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_chevrolet_silverado" model="sevens.vehicle.model">
+            <field name="name">Silverado</field>
+            <field name="name_ar">سلفرادو</field>
+            <field name="make_id" ref="make_chevrolet"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_chevrolet_groove" model="sevens.vehicle.model">
+            <field name="name">Groove</field>
+            <field name="name_ar">جروف</field>
+            <field name="make_id" ref="make_chevrolet"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_ford_taurus" model="sevens.vehicle.model">
+            <field name="name">Taurus</field>
+            <field name="name_ar">تورس</field>
+            <field name="make_id" ref="make_ford"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_ford_explorer" model="sevens.vehicle.model">
+            <field name="name">Explorer</field>
+            <field name="name_ar">اكسبلورر</field>
+            <field name="make_id" ref="make_ford"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_ford_f_150" model="sevens.vehicle.model">
+            <field name="name">F-150</field>
+            <field name="name_ar">اف 150</field>
+            <field name="make_id" ref="make_ford"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_ford_territory" model="sevens.vehicle.model">
+            <field name="name">Territory</field>
+            <field name="name_ar">تيريتوري</field>
+            <field name="make_id" ref="make_ford"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_gmc_yukon" model="sevens.vehicle.model">
+            <field name="name">Yukon</field>
+            <field name="name_ar">يوكن</field>
+            <field name="make_id" ref="make_gmc"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_gmc_sierra" model="sevens.vehicle.model">
+            <field name="name">Sierra</field>
+            <field name="name_ar">سييرا</field>
+            <field name="make_id" ref="make_gmc"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_gmc_terrain" model="sevens.vehicle.model">
+            <field name="name">Terrain</field>
+            <field name="name_ar">تيرين</field>
+            <field name="make_id" ref="make_gmc"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_lexus_es" model="sevens.vehicle.model">
+            <field name="name">ES</field>
+            <field name="name_ar">اي اس</field>
+            <field name="make_id" ref="make_lexus"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_lexus_lx" model="sevens.vehicle.model">
+            <field name="name">LX</field>
+            <field name="name_ar">ال اكس</field>
+            <field name="make_id" ref="make_lexus"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_lexus_rx" model="sevens.vehicle.model">
+            <field name="name">RX</field>
+            <field name="name_ar">ار اكس</field>
+            <field name="make_id" ref="make_lexus"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_lexus_nx" model="sevens.vehicle.model">
+            <field name="name">NX</field>
+            <field name="name_ar">ان اكس</field>
+            <field name="make_id" ref="make_lexus"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_honda_accord" model="sevens.vehicle.model">
+            <field name="name">Accord</field>
+            <field name="name_ar">اكورد</field>
+            <field name="make_id" ref="make_honda"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_honda_civic" model="sevens.vehicle.model">
+            <field name="name">Civic</field>
+            <field name="name_ar">سيفيك</field>
+            <field name="make_id" ref="make_honda"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_honda_cr_v" model="sevens.vehicle.model">
+            <field name="name">CR-V</field>
+            <field name="name_ar">سي ار في</field>
+            <field name="make_id" ref="make_honda"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_honda_pilot" model="sevens.vehicle.model">
+            <field name="name">Pilot</field>
+            <field name="name_ar">بايلوت</field>
+            <field name="make_id" ref="make_honda"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_mazda_mazda_3" model="sevens.vehicle.model">
+            <field name="name">Mazda 3</field>
+            <field name="name_ar">مازدا 3</field>
+            <field name="make_id" ref="make_mazda"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_mazda_mazda_6" model="sevens.vehicle.model">
+            <field name="name">Mazda 6</field>
+            <field name="name_ar">مازدا 6</field>
+            <field name="make_id" ref="make_mazda"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_mazda_cx_5" model="sevens.vehicle.model">
+            <field name="name">CX-5</field>
+            <field name="name_ar">سي اكس 5</field>
+            <field name="make_id" ref="make_mazda"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_mazda_cx_9" model="sevens.vehicle.model">
+            <field name="name">CX-9</field>
+            <field name="name_ar">سي اكس 9</field>
+            <field name="make_id" ref="make_mazda"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_mitsubishi_lancer" model="sevens.vehicle.model">
+            <field name="name">Lancer</field>
+            <field name="name_ar">لانسر</field>
+            <field name="make_id" ref="make_mitsubishi"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_mitsubishi_attrage" model="sevens.vehicle.model">
+            <field name="name">Attrage</field>
+            <field name="name_ar">اتراج</field>
+            <field name="make_id" ref="make_mitsubishi"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_mitsubishi_pajero" model="sevens.vehicle.model">
+            <field name="name">Pajero</field>
+            <field name="name_ar">باجيرو</field>
+            <field name="make_id" ref="make_mitsubishi"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_mitsubishi_l200" model="sevens.vehicle.model">
+            <field name="name">L200</field>
+            <field name="name_ar">ال 200</field>
+            <field name="make_id" ref="make_mitsubishi"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_mitsubishi_xpander" model="sevens.vehicle.model">
+            <field name="name">Xpander</field>
+            <field name="name_ar">اكسباندر</field>
+            <field name="make_id" ref="make_mitsubishi"/>
+            <field name="segment">van</field>
+        </record>
+        <record id="model_mg_mg5" model="sevens.vehicle.model">
+            <field name="name">MG5</field>
+            <field name="name_ar">ام جي 5</field>
+            <field name="make_id" ref="make_mg"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_mg_mg_zs" model="sevens.vehicle.model">
+            <field name="name">MG ZS</field>
+            <field name="name_ar">ام جي زد اس</field>
+            <field name="make_id" ref="make_mg"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_mg_mg_hs" model="sevens.vehicle.model">
+            <field name="name">MG HS</field>
+            <field name="name_ar">ام جي اتش اس</field>
+            <field name="make_id" ref="make_mg"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_mg_rx5" model="sevens.vehicle.model">
+            <field name="name">RX5</field>
+            <field name="name_ar">ار اكس 5</field>
+            <field name="make_id" ref="make_mg"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_changan_eado" model="sevens.vehicle.model">
+            <field name="name">Eado</field>
+            <field name="name_ar">ايادو</field>
+            <field name="make_id" ref="make_changan"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_changan_alsvin" model="sevens.vehicle.model">
+            <field name="name">Alsvin</field>
+            <field name="name_ar">الصفين</field>
+            <field name="make_id" ref="make_changan"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_changan_cs35" model="sevens.vehicle.model">
+            <field name="name">CS35</field>
+            <field name="name_ar">سي اس 35</field>
+            <field name="make_id" ref="make_changan"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_changan_cs75" model="sevens.vehicle.model">
+            <field name="name">CS75</field>
+            <field name="name_ar">سي اس 75</field>
+            <field name="make_id" ref="make_changan"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_geely_emgrand" model="sevens.vehicle.model">
+            <field name="name">Emgrand</field>
+            <field name="name_ar">امجراند</field>
+            <field name="make_id" ref="make_geely"/>
+            <field name="segment">sedan</field>
+        </record>
+        <record id="model_geely_coolray" model="sevens.vehicle.model">
+            <field name="name">Coolray</field>
+            <field name="name_ar">كولراي</field>
+            <field name="make_id" ref="make_geely"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_geely_okavango" model="sevens.vehicle.model">
+            <field name="name">Okavango</field>
+            <field name="name_ar">اوكافانجو</field>
+            <field name="make_id" ref="make_geely"/>
+            <field name="segment">suv</field>
+        </record>
+        <record id="model_isuzu_d_max" model="sevens.vehicle.model">
+            <field name="name">D-Max</field>
+            <field name="name_ar">دي ماكس</field>
+            <field name="make_id" ref="make_isuzu"/>
+            <field name="segment">pickup</field>
+        </record>
+        <record id="model_isuzu_mu_x" model="sevens.vehicle.model">
+            <field name="name">MU-X</field>
+            <field name="name_ar">ام يو اكس</field>
+            <field name="make_id" ref="make_isuzu"/>
+            <field name="segment">suv</field>
+        </record>
+
+    </data>
+</odoo>

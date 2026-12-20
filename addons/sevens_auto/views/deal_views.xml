@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sevens_deal_search" model="ir.ui.view">
+        <field name="name">sevens.deal.search</field>
+        <field name="model">sevens.deal</field>
+        <field name="arch" type="xml">
+            <search string="Deals">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="customer_id"/>
+                <field name="salesperson_id"/>
+                <field name="branch_id"/>
+                <separator/>
+                <filter name="f_open" string="Open" domain="[('state', 'in', ('draft', 'confirmed'))]"/>
+                <filter name="f_delivered" string="Delivered" domain="[('state', '=', 'delivered')]"/>
+                <filter name="f_cancelled" string="Lost" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="f_mine" string="My Deals" domain="[('salesperson_id', '=', uid)]"/>
+                <filter name="f_this_month" string="This Month" date="deal_date"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_salesperson" string="Salesperson" context="{'group_by': 'salesperson_id'}"/>
+                    <filter name="g_branch" string="Showroom" context="{'group_by': 'branch_id'}"/>
+                    <filter name="g_payment" string="Payment Method" context="{'group_by': 'payment_method'}"/>
+                    <filter name="g_lost" string="Lost Reason" context="{'group_by': 'lost_reason'}"/>
+                    <filter name="g_month" string="Deal Month" context="{'group_by': 'deal_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sevens_deal_list" model="ir.ui.view">
+        <field name="name">sevens.deal.list</field>
+        <field name="model">sevens.deal</field>
+        <field name="arch" type="xml">
+            <list string="Deals" decoration-success="state == 'delivered'"
+                  decoration-info="state == 'confirmed'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="deal_date"/>
+                <field name="vehicle_id"/>
+                <field name="customer_id"/>
+                <field name="salesperson_id"/>
+                <field name="branch_id" optional="show"/>
+                <field name="payment_method" optional="hide"/>
+                <field name="list_price" optional="hide"/>
+                <field name="discount_amount" sum="Discount" optional="show"/>
+                <field name="sale_price" sum="Revenue"/>
+                <field name="unit_cost" sum="Cost" optional="hide"/>
+                <field name="gross_margin" sum="Gross Margin"/>
+                <field name="margin_pct" widget="percentage" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'delivered'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sevens_deal_form" model="ir.ui.view">
+        <field name="name">sevens.deal.form</field>
+        <field name="model">sevens.deal</field>
+        <field name="arch" type="xml">
+            <form string="Deal">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_deliver" string="Deliver" type="object" class="btn-primary"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" string="Mark Lost" type="object"
+                            invisible="state in ('delivered', 'cancelled')"/>
+                    <button name="action_draft" string="Reset to Quotation" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Deal">
+                            <field name="vehicle_id" options="{'no_create': True}"
+                                   readonly="state in ('delivered', 'cancelled')"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="customer_id" readonly="state in ('delivered', 'cancelled')"/>
+                            <field name="salesperson_id"/>
+                            <field name="deal_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Pricing">
+                            <field name="list_price"/>
+                            <field name="discount_amount" readonly="state in ('delivered', 'cancelled')"/>
+                            <field name="sale_price" readonly="state in ('delivered', 'cancelled')"/>
+                            <field name="payment_method"/>
+                            <field name="unit_cost"/>
+                            <field name="gross_margin"/>
+                            <field name="margin_pct" widget="percentage"/>
+                        </group>
+                    </group>
+                    <group string="Trade-in">
+                        <field name="has_trade_in"/>
+                        <field name="trade_in_vehicle_id" invisible="not has_trade_in"
+                               required="has_trade_in" options="{'no_create': True}"/>
+                        <field name="trade_in_value" invisible="not has_trade_in"/>
+                    </group>
+                    <group string="Loss Analysis" invisible="state != 'cancelled'">
+                        <field name="lost_reason" required="state == 'cancelled'"/>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal notes about this deal..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sevens_deal_kanban" model="ir.ui.view">
+        <field name="name">sevens.deal.kanban</field>
+        <field name="model">sevens.deal</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_details">
+                            <strong class="o_kanban_record_title"><field name="vehicle_id"/></strong>
+                            <div class="text-muted"><field name="name"/></div>
+                            <div><field name="customer_id"/></div>
+                            <div>Price: <field name="sale_price" widget="monetary"/></div>
+                            <div class="text-muted"><field name="salesperson_id"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_sevens_deal" model="ir.actions.act_window">
+        <field name="name">Deals</field>
+        <field name="res_model">sevens.deal</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_sevens_deal_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first deal</p>
+            <p>A deal records one sales attempt on one vehicle, including lost ones, so that conversion and loss reasons stay measurable.</p>
+        </field>
+    </record>
+
+</odoo>

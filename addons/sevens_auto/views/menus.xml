@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_sevens_root" name="Automotive" web_icon="sevens_auto,static/description/icon.png"
+              sequence="15" groups="group_sevens_agent"/>
+
+    <menuitem id="menu_sevens_inventory" name="Inventory" parent="menu_sevens_root" sequence="10"/>
+    <menuitem id="menu_sevens_vehicle" name="Vehicles" parent="menu_sevens_inventory"
+              action="action_sevens_vehicle" sequence="10"/>
+    <menuitem id="menu_sevens_vehicle_stock" name="Stock Ageing" parent="menu_sevens_inventory"
+              action="action_sevens_vehicle_stock" sequence="20"/>
+
+    <menuitem id="menu_sevens_sales" name="Sales" parent="menu_sevens_root" sequence="20"/>
+    <menuitem id="menu_sevens_deal" name="Deals" parent="menu_sevens_sales"
+              action="action_sevens_deal" sequence="10"/>
+
+    <menuitem id="menu_sevens_reporting" name="Reporting" parent="menu_sevens_root" sequence="30"
+              groups="group_sevens_manager"/>
+    <menuitem id="menu_sevens_sales_report" name="Sales Analysis" parent="menu_sevens_reporting"
+              action="action_sevens_sales_report" sequence="10"/>
+    <menuitem id="menu_sevens_margin_model" name="Margin by Model" parent="menu_sevens_reporting"
+              action="action_sevens_margin_by_model" sequence="20"/>
+    <menuitem id="menu_sevens_salesperson" name="Salesperson Performance" parent="menu_sevens_reporting"
+              action="action_sevens_salesperson_performance" sequence="30"/>
+    <menuitem id="menu_sevens_loss" name="Loss Analysis" parent="menu_sevens_reporting"
+              action="action_sevens_loss_analysis" sequence="40"/>
+
+    <menuitem id="menu_sevens_config" name="Configuration" parent="menu_sevens_root" sequence="90"
+              groups="group_sevens_manager"/>
+    <menuitem id="menu_sevens_branch" name="Showrooms" parent="menu_sevens_config"
+              action="action_sevens_branch" sequence="10"/>
+    <menuitem id="menu_sevens_make" name="Makes" parent="menu_sevens_config"
+              action="action_sevens_make" sequence="20"/>
+    <menuitem id="menu_sevens_model" name="Models" parent="menu_sevens_config"
+              action="action_sevens_model" sequence="30"/>
+
+</odoo>

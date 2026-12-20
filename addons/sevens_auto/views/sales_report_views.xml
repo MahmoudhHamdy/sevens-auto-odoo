@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sevens_sales_report_search" model="ir.ui.view">
+        <field name="name">sevens.sales.report.search</field>
+        <field name="model">sevens.sales.report</field>
+        <field name="arch" type="xml">
+            <search string="Sales Analysis">
+                <field name="deal_reference"/>
+                <field name="make_id"/>
+                <field name="model_id"/>
+                <field name="salesperson_id"/>
+                <field name="branch_id"/>
+                <field name="customer_id"/>
+                <separator/>
+                <filter name="f_delivered" string="Delivered Only" domain="[('state', '=', 'delivered')]"/>
+                <filter name="f_lost" string="Lost Only" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="f_date" string="Deal Date" date="deal_date"/>
+                <group expand="1" string="Group By">
+                    <filter name="g_month" string="Month" context="{'group_by': 'deal_date:month'}"/>
+                    <filter name="g_branch" string="Showroom" context="{'group_by': 'branch_id'}"/>
+                    <filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/>
+                    <filter name="g_model" string="Model" context="{'group_by': 'model_id'}"/>
+                    <filter name="g_segment" string="Segment" context="{'group_by': 'segment'}"/>
+                    <filter name="g_salesperson" string="Salesperson" context="{'group_by': 'salesperson_id'}"/>
+                    <filter name="g_payment" string="Payment Method" context="{'group_by': 'payment_method'}"/>
+                    <filter name="g_channel" string="Acquisition Channel" context="{'group_by': 'acquisition_channel'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_lost" string="Lost Reason" context="{'group_by': 'lost_reason'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sevens_sales_report_pivot" model="ir.ui.view">
+        <field name="name">sevens.sales.report.pivot</field>
+        <field name="model">sevens.sales.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Sales Analysis" sample="0">
+                <field name="make_id" type="row"/>
+                <field name="deal_date" interval="month" type="col"/>
+                <field name="revenue" type="measure"/>
+                <field name="gross_margin" type="measure"/>
+                <field name="units_delivered" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_sevens_sales_report_graph" model="ir.ui.view">
+        <field name="name">sevens.sales.report.graph</field>
+        <field name="model">sevens.sales.report</field>
+        <field name="arch" type="xml">
+            <graph string="Sales Analysis" type="bar" sample="0">
+                <field name="deal_date" interval="month"/>
+                <field name="gross_margin" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_sevens_sales_report_list" model="ir.ui.view">
+        <field name="name">sevens.sales.report.list</field>
+        <field name="model">sevens.sales.report</field>
+        <field name="arch" type="xml">
+            <list string="Sales Analysis" create="false">
+                <field name="deal_reference"/>
+                <field name="deal_date"/>
+                <field name="branch_id"/>
+                <field name="make_id"/>
+                <field name="model_id"/>
+                <field name="salesperson_id"/>
+                <field name="payment_method" optional="hide"/>
+                <field name="revenue" sum="Revenue"/>
+                <field name="unit_cost" sum="Cost" optional="hide"/>
+                <field name="gross_margin" sum="Gross Margin"/>
+                <field name="margin_pct" widget="percentage" optional="show"/>
+                <field name="days_to_sell" optional="show"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_sevens_sales_report" model="ir.actions.act_window">
+        <field name="name">Sales Analysis</field>
+        <field name="res_model">sevens.sales.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_sevens_sales_report_search"/>
+        <field name="context">{'search_default_f_delivered': 1, 'search_default_g_month': 1}</field>
+    </record>
+
+    <record id="action_sevens_margin_by_model" model="ir.actions.act_window">
+        <field name="name">Margin by Model</field>
+        <field name="res_model">sevens.sales.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_sevens_sales_report_search"/>
+        <field name="context">{'search_default_f_delivered': 1, 'search_default_g_model': 1}</field>
+    </record>
+
+    <record id="action_sevens_salesperson_performance" model="ir.actions.act_window">
+        <field name="name">Salesperson Performance</field>
+        <field name="res_model">sevens.sales.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_sevens_sales_report_search"/>
+        <field name="context">{'search_default_g_salesperson': 1, 'search_default_g_state': 1}</field>
+    </record>
+
+    <record id="action_sevens_loss_analysis" model="ir.actions.act_window">
+        <field name="name">Loss Analysis</field>
+        <field name="res_model">sevens.sales.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_sevens_sales_report_search"/>
+        <field name="context">{'search_default_f_lost': 1, 'search_default_g_lost': 1}</field>
+    </record>
+
+</odoo>

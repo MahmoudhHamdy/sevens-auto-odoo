@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_sevens_deal" model="ir.actions.report">
+        <field name="name">Sales Contract</field>
+        <field name="model">sevens.deal</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sevens_auto.report_sevens_deal</field>
+        <field name="report_file">sevens_auto.report_sevens_deal</field>
+        <field name="binding_model_id" ref="model_sevens_deal"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Contract - %s' % (object.name)</field>
+    </record>
+</odoo>

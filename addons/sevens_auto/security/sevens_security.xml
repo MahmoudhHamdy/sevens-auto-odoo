@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="module_category_sevens_auto" model="ir.module.category">
+        <field name="name">Automotive Trading</field>
+        <field name="description">Access rights for the vehicle trading application.</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="group_sevens_agent" model="res.groups">
+        <field name="name">Sales Agent</field>
+        <field name="category_id" ref="module_category_sevens_auto"/>
+        <field name="comment">Can manage vehicles and work on their own deals only.</field>
+    </record>
+
+    <record id="group_sevens_manager" model="res.groups">
+        <field name="name">Showroom Manager</field>
+        <field name="category_id" ref="module_category_sevens_auto"/>
+        <field name="implied_ids" eval="[(4, ref('group_sevens_agent'))]"/>
+        <field name="comment">Full access to every vehicle, deal and analytical report.</field>
+    </record>
+
+    <record id="base.user_admin" model="res.users">
+        <field name="groups_id" eval="[(4, ref('group_sevens_manager'))]"/>
+    </record>
+
+    <!-- A sales agent only sees the deals they own; a manager sees everything. -->
+    <record id="rule_deal_own_agent" model="ir.rule">
+        <field name="name">Deal: own records only</field>
+        <field name="model_id" ref="model_sevens_deal"/>
+        <field name="domain_force">[('salesperson_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_sevens_agent'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="rule_deal_manager_all" model="ir.rule">
+        <field name="name">Deal: all records</field>
+        <field name="model_id" ref="model_sevens_deal"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_sevens_manager'))]"/>
+    </record>
+
+    <record id="rule_sales_report_own_agent" model="ir.rule">
+        <field name="name">Sales Analysis: own records only</field>
+        <field name="model_id" ref="model_sevens_sales_report"/>
+        <field name="domain_force">[('salesperson_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_sevens_agent'))]"/>
+    </record>
+
+    <record id="rule_sales_report_manager_all" model="ir.rule">
+        <field name="name">Sales Analysis: all records</field>
+        <field name="model_id" ref="model_sevens_sales_report"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_sevens_manager'))]"/>
+    </record>
+
+    <!-- Multi-company isolation on the two transactional models. -->
+    <record id="rule_vehicle_company" model="ir.rule">
+        <field name="name">Vehicle: multi-company</field>
+        <field name="model_id" ref="model_sevens_vehicle"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_deal_company" model="ir.rule">
+        <field name="name">Deal: multi-company</field>
+        <field name="model_id" ref="model_sevens_deal"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+</odoo>
