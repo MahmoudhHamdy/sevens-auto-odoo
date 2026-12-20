@@ -8,20 +8,19 @@ from odoo.exceptions import AccessError
 
 from .market_benchmark import AGED_AFTER_DAYS
 
-USD_TO_SAR = 3.75         # official peg
-MIN_PRICED = 3            # sold units needed before a model's price gap is shown
+MIN_PRICED = 5            # sold units needed before a model's price gap is shown
 MIN_SOLD = 5              # sold units needed before we advise buying more
 PRICE_GAP = 5.0           # % away from market that counts as a real gap
 SLOWER = 1.1              # at least 10% more days before we call a group slower
-AGE_BANDS = ((1, 3, "usd_1_3y"), (4, 6, "usd_4_6y"), (7, 10, "usd_7_10y"), (11, 15, "usd_11_15y"))
 
 
 class SevensMarketDashboard(models.AbstractModel):
-    """Our sales and stock against the BigQuery market benchmark.
+    """Our sales and stock against the Saudi market benchmark.
 
     Only models that have a benchmark are compared; the coverage is returned so
-    the page can say so. Market value loss is an estimate: the yearly fall
-    between the 1-3 and 4-6 year prices (three years apart), spread evenly.
+    the page can say so. A car is priced against ads of the same model, age and
+    condition (new or used). Value loss is an estimate: the model's yearly fall
+    in price, spread evenly over the days we hold a car.
     """
 
     _name = "sevens.market.dashboard"
@@ -53,10 +52,8 @@ class SevensMarketDashboard(models.AbstractModel):
         kpis = self._kpis(benchmarks, rows, sold, cars)
         self._set_advice(rows, kpis)
         currency = self.env.company.currency_id
-        dates = [b.data_date for b in benchmarks.values() if b.data_date]
         return {
             "currency": currency.symbol or currency.name,
-            "data_date": fields.Date.to_string(max(dates)) if dates else False,
             "branches": self.env["sevens.branch"].search_read([], ["name"]),
             "coverage": {
                 "sold": len(sold), "sold_all": Vehicle.search_count(sold_domain),
@@ -72,19 +69,16 @@ class SevensMarketDashboard(models.AbstractModel):
 
     # ------------------------------------------------------------------
     @api.model
-    def _market_price(self, benchmark, age):
-        """Market median in SAR for a car of this age, 0 when there is none."""
-        for low, high, field in AGE_BANDS:
-            if low <= age <= high:
-                return benchmark[field] * USD_TO_SAR
-        return 0.0
+    def _market_prices(self, benchmarks):
+        """{(model id, condition, age): market price}"""
+        return {(model_id, line.condition, line.age): line.price
+                for model_id, b in benchmarks.items() for line in b.price_ids}
 
     @api.model
-    def _yearly_loss(self, benchmark):
-        """Share of its value (0-1) the model loses in a year on the market."""
-        if not benchmark.pct_kept_4_6y:
-            return 0.0
-        return max(0.0, 100.0 - benchmark.pct_kept_4_6y) / 3.0 / 100.0
+    def _price_key(self, vehicle, year):
+        # a certified car is a used car that we checked
+        condition = "new" if vehicle.condition == "new" else "used"
+        return vehicle.model_id.id, condition, year - vehicle.model_year
 
     @api.model
     def _model_rows(self, benchmarks, sold, stock, today):
@@ -93,6 +87,7 @@ class SevensMarketDashboard(models.AbstractModel):
             sold_by[v.model_id.id].append(v)
         for v in stock:
             stock_by[v.model_id.id].append(v)
+        prices = self._market_prices(benchmarks)
         rows = []
         for model_id, b in benchmarks.items():
             units, held = sold_by[model_id], stock_by[model_id]
@@ -101,7 +96,7 @@ class SevensMarketDashboard(models.AbstractModel):
             ours = market = 0.0
             priced = 0
             for v in units:
-                ref = self._market_price(b, v.sale_date.year - v.model_year)
+                ref = prices.get(self._price_key(v, v.sale_date.year))
                 if ref:
                     ours, market, priced = ours + v.sale_price, market + ref, priced + 1
             n = len(units)
@@ -110,11 +105,12 @@ class SevensMarketDashboard(models.AbstractModel):
                 "id": model_id,
                 "name": b.model_id.display_name,
                 "band": b.value_band,
-                "kept": b.pct_kept_7_10y,
+                "kept": b.kept_5y or False,
                 "sold": n,
                 "days": round(days, 1),
                 "margin": round(sum(v.margin_pct for v in units) / n, 2) if n else 0.0,
-                "loss": round(100 * self._yearly_loss(b) * days / 365.0, 2),
+                "loss": round(b.yearly_loss * days / 365.0, 2),
+                "usual_loss": b.loss_is_average,
                 "priced": priced,
                 "ours": ours,
                 "market": market,
@@ -127,11 +123,13 @@ class SevensMarketDashboard(models.AbstractModel):
 
     @api.model
     def _stock_rows(self, benchmarks, stock, today):
+        prices = self._market_prices(benchmarks)
         cars = []
         for v in stock:
             b = benchmarks[v.model_id.id]
             days = (today - v.purchase_date).days
-            yearly = v.total_cost * self._yearly_loss(b)
+            yearly = v.total_cost * b.yearly_loss / 100.0
+            ref = prices.get(self._price_key(v, today.year))
             cars.append({
                 "id": v.id,
                 "ref": v.name,
@@ -141,6 +139,8 @@ class SevensMarketDashboard(models.AbstractModel):
                 "band": b.value_band,
                 "days": days,
                 "cost": v.total_cost,
+                "asking": v.asking_price,
+                "gap": round(100 * (v.asking_price / ref - 1), 1) if ref and v.asking_price else False,
                 "lost": round(yearly * days / 365.0),
                 "monthly": round(yearly / 12.0),
                 "aged": days > AGED_AFTER_DAYS,
@@ -155,7 +155,7 @@ class SevensMarketDashboard(models.AbstractModel):
 
         market = sum(r["market"] for r in rows)
         low = [v for v in sold if benchmarks[v.model_id.id].value_band == "low"]
-        rest = [v for v in sold if benchmarks[v.model_id.id].value_band != "low"]
+        rest = [v for v in sold if benchmarks[v.model_id.id].value_band in ("medium", "high")]
         aged = [c for c in cars if c["aged"]]
         return {
             "gap": round(100 * (sum(r["ours"] for r in rows) / market - 1), 1) if market else False,
@@ -165,7 +165,7 @@ class SevensMarketDashboard(models.AbstractModel):
             "days_rest": avg(v.days_to_sell for v in rest),
             "sold_low": len(low),
             "margin": avg(v.margin_pct for v in sold),
-            "loss": avg(100 * self._yearly_loss(benchmarks[v.model_id.id]) * v.days_to_sell / 365.0
+            "loss": avg(benchmarks[v.model_id.id].yearly_loss * v.days_to_sell / 365.0
                         for v in sold),
             "aged": len(aged),
             "stock": len(cars),
@@ -214,6 +214,9 @@ class SevensMarketDashboard(models.AbstractModel):
             })
         aged = [c for c in cars if c["aged"]]
         if aged:
+            # the costliest old car that is also asked above the market, if any
+            over = next((c for c in aged if c["gap"] is not False and c["gap"] >= PRICE_GAP), None)
+            first = over or aged[0]
             out.append({
                 "kind": "stock", "title": _("Old stock costs money every month"),
                 "figure": "-{:,.0f} {}".format(kpis["aged_monthly"], self.env.company.currency_id.symbol or ""),
@@ -222,7 +225,10 @@ class SevensMarketDashboard(models.AbstractModel):
                           "%(cost)s %(cur)s of their value each month.", n=len(aged), days=AGED_AFTER_DAYS,
                           cost="{:,.0f}".format(kpis["aged_monthly"]),
                           cur=self.env.company.currency_id.symbol or ""),
-                "action": _("Start with the %(car)s (%(ref)s).", car=aged[0]["name"], ref=aged[0]["ref"]),
+                "action": (
+                    _("Start with the %(car)s (%(ref)s). We ask %(gap).0f%% more than the market.",
+                      car=first["name"], ref=first["ref"], gap=first["gap"]) if over else
+                    _("Start with the %(car)s (%(ref)s).", car=first["name"], ref=first["ref"])),
             })
         good = sorted((r for r in rows if r["band"] == "high" and r["sold"] >= MIN_SOLD
                        and r["days"] <= kpis["days"]), key=lambda r: r["days"])

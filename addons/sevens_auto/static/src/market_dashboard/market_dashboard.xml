@@ -11,7 +11,7 @@
         <div class="o_sevens_dashboard h-100 overflow-auto p-3 p-lg-4">
             <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
                 <div class="me-auto">
-                    <h1 class="h3 mb-1">Our Business vs the Market</h1>
+                    <h1 class="h3 mb-1">Our Business vs the Saudi Market</h1>
                     <div class="text-muted">
                         Compares <t t-out="this.num(this.data.coverage.sold)"/> of <t t-out="this.num(this.data.coverage.sold_all)"/> sold cars
                         and <t t-out="this.num(this.data.coverage.stock)"/> of <t t-out="this.num(this.data.coverage.stock_all)"/> cars in stock.
@@ -49,7 +49,7 @@
                                 <div class="o_sevens_gauge mt-2"><span class="o_sevens_zero"/><span class="o_sevens_marker" t-att-style="this.gaugeStyle"/></div>
                                 <div class="d-flex justify-content-between small text-muted mt-1 mb-2"><span>Below market</span><span>Above market</span></div>
                             </t>
-                            <div class="small text-muted"><t t-out="this.data.kpis.priced"/> sold cars, same model and age</div>
+                            <div class="small text-muted"><t t-out="this.data.kpis.priced"/> sold cars, same model, age and condition</div>
                         </div>
                         <div class="o_sevens_card">
                             <div class="text-muted">Days to sell fast-losing models</div>
@@ -99,9 +99,9 @@
                         <div class="o_sevens_card">
                             <h2 class="h5 mb-1">Are our prices right?</h2>
                             <div class="text-muted mb-2">Red: we sell below the market. Blue: above it.
-                                Models with <t t-out="this.data.min_priced"/> or more compared sales.</div>
+                                Models with <t t-out="this.data.min_priced"/> or more compared sales<t t-if="this.priceEnds.length &lt; this.priceRows.length">, furthest from the market. The table below has them all</t>.</div>
                             <MarketChart t-if="this.priceRows.length" config="this.config('priceChart')"
-                                         height="70 + this.priceRows.length * 34"
+                                         height="70 + this.priceEnds.length * 34"
                                          label="'Our price against the market price, by model. The same numbers are in the table below.'"/>
                             <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
                         </div>
@@ -109,7 +109,7 @@
                             <div class="o_sevens_card">
                                 <h2 class="h5 mb-1">Which models are safe, and which are a risk?</h2>
                                 <div class="text-muted mb-2">Best place: low and to the right.</div>
-                                <MarketChart t-if="this.speedRows.length" config="this.config('speedChart')" height="340"
+                                <MarketChart t-if="this.safetyRows.length" config="this.config('speedChart')" height="340"
                                              label="'Value kept on the market against our days to sell, by model. The same numbers are in the table below.'"/>
                                 <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
                             </div>
@@ -131,7 +131,7 @@
                             <table class="table table-hover mb-0">
                                 <thead><tr>
                                     <th>Car</th><th>Showroom</th><th>On the market</th>
-                                    <th class="text-end">Days in stock</th><th class="text-end">Our cost</th>
+                                    <th class="text-end">Days in stock</th><th class="text-end">Our price</th><th class="text-end">Price vs market</th>
                                     <th class="text-end">Value lost so far</th><th class="text-end">Loss per month</th>
                                 </tr></thead>
                                 <tbody>
@@ -142,7 +142,8 @@
                                         <td t-out="c.branch"/>
                                         <td t-out="this.band(c)"/>
                                         <td class="text-end" t-out="this.num(c.days)"/>
-                                        <td class="text-end" t-out="this.money(c.cost)"/>
+                                        <td class="text-end" t-out="this.money(c.asking)"/>
+                                        <td class="text-end" t-out="this.gap(c.gap)"/>
                                         <td class="text-end" t-out="this.money(c.lost)"/>
                                         <td class="text-end fw-bold"><t t-out="this.money(c.monthly)"/><span class="o_sevens_loss" t-att-style="this.lossStyle(c)"/></td>
                                     </tr>
@@ -159,7 +160,7 @@
                             <table class="table table-hover mb-0">
                                 <thead><tr>
                                     <th>Model</th><th>On the market</th>
-                                    <th class="text-end">Value kept 7-10y</th><th class="text-end">Sold</th>
+                                    <th class="text-end">Value kept after 5y</th><th class="text-end">Sold</th>
                                     <th class="text-end">Price vs market</th><th class="text-end">Days to sell</th>
                                     <th class="text-end">Margin</th><th class="text-end">Lost while waiting</th>
                                     <th class="text-end">In stock</th><th class="text-end">Over <t t-out="this.data.aged_after"/> days</th>
@@ -169,12 +170,12 @@
                                     <tr t-foreach="this.data.models" t-as="r" t-key="r.id">
                                         <td><a href="#" t-on-click.prevent="() => this.openModel(r)" t-out="r.name"/></td>
                                         <td t-out="this.band(r)"/>
-                                        <td class="text-end"><t t-out="this.num(r.kept, 1)"/>%</td>
+                                        <td class="text-end" t-out="r.kept ? this.num(r.kept, 1) + '%' : '–'"/>
                                         <td class="text-end" t-out="r.sold"/>
                                         <td class="text-end" t-out="this.hasPrice(r) ? this.gap(r.gap) : '–'"/>
                                         <td class="text-end" t-out="r.sold ? this.num(r.days) : '–'"/>
                                         <td class="text-end" t-out="r.sold ? this.num(r.margin, 1) + '%' : '–'"/>
-                                        <td class="text-end" t-out="r.sold ? this.num(r.loss, 1) + '%' : '–'"/>
+                                        <td class="text-end" t-out="r.sold ? (r.usual_loss ? '~' : '') + this.num(r.loss, 1) + '%' : '–'"/>
                                         <td class="text-end" t-out="r.stock"/>
                                         <td class="text-end" t-out="r.aged"/>
                                         <td><span t-if="r.advice" t-att-class="'badge ' + this.advice(r).cls">
@@ -186,9 +187,12 @@
                     </div>
 
                     <div class="small text-muted">
-                        Market: median US asking prices from BigQuery<t t-if="this.data.data_date">, up to <t t-out="this.data.data_date"/></t>,
-                        converted at 3.75 SAR per USD. Saudi prices can differ, so use the gaps to compare models with each other.
-                        "Lost while waiting" is an estimate: the market's yearly fall in value, spread evenly over the days we hold a car.
+                        Market: real Saudi car ads from two open Kaggle datasets. Prices are the median asking price today
+                        ("Saudi cars market dataset", Mohamed Ahmed Elbaz, CC BY-SA 4.0). Value loss comes from 2021 syarah.com ads
+                        ("Saudi Arabia Used Cars Dataset", Turki Bintaleb and others). Ads show asking prices and we do not adjust for mileage,
+                        so small gaps mean little. "Lost while waiting" is an estimate: the model's yearly fall in value, spread evenly over
+                        the days we hold a car. "~" means too few ads for that model, so we use the market average.
+                        "On the market" stays empty when we have too few ads to be sure.
                         The sales period does not change the stock numbers, which are always today's.
                     </div>
                 </t>

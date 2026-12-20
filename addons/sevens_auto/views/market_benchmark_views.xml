@@ -25,11 +25,11 @@
         <field name="arch" type="xml">
             <list string="Market Data" create="false">
                 <field name="model_id"/>
-                <field name="listings" string="Listings"/>
-                <field name="usd_1_3y" optional="hide"/>
-                <field name="usd_7_10y" optional="hide"/>
-                <field name="pct_kept_4_6y" string="Kept 4-6y %" optional="show"/>
-                <field name="pct_kept_7_10y" string="Kept 7-10y %"/>
+                <field name="ads_now"/>
+                <field name="ads_2021" optional="hide"/>
+                <field name="kept_5y" string="Kept After 5y %"/>
+                <field name="kept_margin" optional="hide"/>
+                <field name="yearly_loss" string="Lost per Year %" optional="show"/>
                 <field name="value_band" widget="badge" decoration-success="value_band == 'high'"
                        decoration-danger="value_band == 'low'"/>
                 <field name="units_in_stock"/>
@@ -62,14 +62,12 @@
                         <group string="Market">
                             <field name="value_band" widget="badge" decoration-success="value_band == 'high'"
                                    decoration-danger="value_band == 'low'"/>
-                            <field name="listings"/>
-                            <field name="usd_1_3y"/>
-                            <field name="usd_4_6y"/>
-                            <field name="usd_7_10y"/>
-                            <field name="usd_11_15y"/>
-                            <field name="pct_kept_4_6y"/>
-                            <field name="pct_kept_7_10y"/>
-                            <field name="pct_kept_11_15y"/>
+                            <field name="kept_5y" invisible="not kept_5y"/>
+                            <field name="kept_margin" invisible="not kept_5y"/>
+                            <field name="yearly_loss"/>
+                            <field name="loss_is_average"/>
+                            <field name="ads_now"/>
+                            <field name="ads_2021"/>
                         </group>
                         <group string="Our Business">
                             <field name="advice" widget="badge" decoration-danger="advice == 'sell_first'"
@@ -83,13 +81,22 @@
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
+                    <separator string="Saudi Market Prices"/>
+                    <field name="price_ids" readonly="1">
+                        <list>
+                            <field name="condition"/>
+                            <field name="age"/>
+                            <field name="price"/>
+                            <field name="ads"/>
+                            <field name="estimated"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
                     <group string="Source">
                         <field name="source"/>
-                        <field name="data_date"/>
                     </group>
                     <p class="text-muted">
-                        Market figures are US asking prices. They show how quickly a model loses value,
-                        not what it costs in Saudi Arabia.
+                        These are asking prices from ads. The final sale price is often a little lower.
                     </p>
                 </sheet>
             </form>
@@ -100,9 +107,9 @@
         <field name="name">sevens.market.benchmark.graph</field>
         <field name="model">sevens.market.benchmark</field>
         <field name="arch" type="xml">
-            <graph string="Value Kept at 7-10 Years" type="bar" order="DESC">
+            <graph string="Value Kept After 5 Years" type="bar" order="DESC">
                 <field name="model_id"/>
-                <field name="pct_kept_7_10y" type="measure"/>
+                <field name="kept_5y" type="measure"/>
             </graph>
         </field>
     </record>
@@ -114,7 +121,7 @@
         <field name="search_view_id" ref="view_sevens_market_benchmark_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No market data loaded yet</p>
-            <p>Run scripts/load_market_data.py to load the BigQuery results.</p>
+            <p>Run scripts/load_market_data.py to load the Saudi market results.</p>
         </field>
     </record>
 

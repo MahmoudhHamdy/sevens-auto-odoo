@@ -17,3 +17,5 @@ access_sevens_sales_report_agent,Sales Analysis: own records only,sevens.sales.r
 access_sevens_sales_report_manager,Sales Analysis: all records,sevens.sales.report,sevens_auto.group_sevens_manager,r,
 access_sevens_market_agent,sevens.market.benchmark.agent,sevens.market.benchmark,sevens_auto.group_sevens_agent,r,
 access_sevens_market_manager,sevens.market.benchmark.manager,sevens.market.benchmark,sevens_auto.group_sevens_manager,crud,
+access_sevens_market_price_agent,sevens.market.price.agent,sevens.market.price,sevens_auto.group_sevens_agent,r,
+access_sevens_market_price_manager,sevens.market.price.manager,sevens.market.price,sevens_auto.group_sevens_manager,crud,

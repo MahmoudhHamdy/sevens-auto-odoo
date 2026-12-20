@@ -33,6 +33,7 @@ addons/sevens_auto/     the Odoo application (Python + XML)
 data_generation/        reproducible dataset generator
 scripts/                XML-RPC loader that drives the real workflow
 sql/                    the analytical layer (10 KPI queries)
+market_data/            cleans two open Saudi car datasets into a market benchmark
 docs/                   case study (Arabic), install guide, data model
 ```
 
@@ -50,6 +51,7 @@ docs/                   case study (Arabic), install guide, data model
 | `sevens.vehicle.make` / `.model` | catalogue, 15 makes and 70 models of the Saudi market |
 | `sevens.branch` | showroom structure |
 | `sevens.sales.report` | read-only PostgreSQL view powering the pivot / graph reporting |
+| `sevens.market.benchmark` / `.price` | Saudi market price and value loss per model, next to our own stock |
 
 **Engineering details worth pointing at**
 
@@ -147,6 +149,46 @@ table over the period.
 4. **Pre-qualify finance before reserving a unit.** A reserved car that dies at the
    bank is two losses: the deal and the days.
 5. **Coach the King Abdullah Rd team** on closing; the stock mix does not explain the gap.
+
+---
+
+## Our business vs the Saudi market
+
+The dashboard answers one question: **which cars should we buy, at what price
+should we sell them, and which should we sell first?** It compares the company's
+sales and stock with real Saudi car ads.
+
+| Source (Kaggle) | Rows | Used for |
+|---|---|---|
+| [Saudi cars market dataset](https://www.kaggle.com/datasets/mohamedelbaz2010/saudi-cars-market-dataset), Mohamed Ahmed Elbaz, CC BY-SA 4.0 | 3,543 | price today, by model, age and condition |
+| [Saudi Arabia Used Cars Dataset](https://www.kaggle.com/datasets/turkibintalib/saudi-arabia-used-cars-dataset), Turki Bintaleb and others, syarah.com 2021 | 8,035 | how fast each model loses value |
+
+The raw files are not in this repository. `market_data/results/` holds only
+medians and rates calculated from them; those made from the first file
+(`market_prices.csv`) are shared under the same CC BY-SA 4.0 licence.
+
+**How it is built**
+
+- The two files are from different years, so their prices are never mixed.
+- Cleaning removes exact copies, ads without a price or under SAR 5,000, and
+  models we do not sell. It also repairs names: "Toyota Furniture" is a wrong
+  translation of Fortuner.
+- A market price needs at least 3 ads. With fewer at one age, ads one year older
+  or newer are adjusted and added, and the price is marked as estimated.
+- Value loss is a line fitted on log(price) against age, from at least 15 ads. A
+  figure less certain than ±10 points gets no "holds value / loses value" label.
+
+**Coverage:** 60 of the 70 models. 453 of 538 sold cars have market data, and 291
+have a price for the same model, age and condition.
+
+**Limits:** ads show asking prices, not final prices. Mileage and trim are not
+adjusted for. The company's own sales are synthetic, so the gaps show what the
+tool can find; they are not findings about a real company.
+
+```bash
+python market_data/clean_saudi_market.py --now <new file.csv> --past <2021 file.csv>
+python scripts/load_market_data.py --db <database> --username <login>
+```
 
 ---
 

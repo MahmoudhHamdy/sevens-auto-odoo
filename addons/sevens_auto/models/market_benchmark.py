@@ -1,46 +1,51 @@
 # -*- coding: utf-8 -*-
+from collections import defaultdict
 from datetime import timedelta
 
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 AGED_AFTER_DAYS = 60      # the markdown trigger recommended in the case study
-HOLDS_WELL_FROM = 50.0    # % of the 1-3 year price still asked at 7-10 years
-LOSES_FAST_BELOW = 40.0
+HOLDS_WELL_FROM = 55.0    # % of its price a model keeps after 5 years
+LOSES_FAST_BELOW = 48.0
+MAX_MARGIN = 10.0         # a figure less certain than this gets no value band
 
 
 class SevensMarketBenchmark(models.Model):
-    """How a model holds its value on the open market, next to our own stock.
+    """What the Saudi market asks for a model, next to our own stock.
 
-    The market side is aggregated in BigQuery from real US listings and loaded
-    by scripts/load_market_data.py. It describes a pattern of value loss, not
-    Saudi prices. Our side is read live from the vehicles and never stored.
+    The market side comes from real Saudi car ads, cleaned by
+    market_data/clean_saudi_market.py and loaded by scripts/load_market_data.py.
+    Our side is read live from the vehicles and never stored.
     """
 
     _name = "sevens.market.benchmark"
     _description = "Market Value Benchmark"
-    _order = "pct_kept_7_10y desc, id"
+    _order = "kept_5y desc, id"
     _rec_name = "model_id"
 
     model_id = fields.Many2one("sevens.vehicle.model", required=True, ondelete="cascade", index=True)
     make_id = fields.Many2one(related="model_id.make_id", store=True, readonly=True, index=True)
 
-    # --- market, from BigQuery -------------------------------------------
-    listings = fields.Integer(string="Market Listings")
-    usd_1_3y = fields.Integer(string="1-3 Years (USD)", help="Median asking price.")
-    usd_4_6y = fields.Integer(string="4-6 Years (USD)", help="Median asking price.")
-    usd_7_10y = fields.Integer(string="7-10 Years (USD)", help="Median asking price.")
-    usd_11_15y = fields.Integer(string="11-15 Years (USD)", help="Median asking price.")
-    pct_kept_4_6y = fields.Float(string="Value Kept 4-6y (%)", digits=(16, 1), aggregator="avg")
-    pct_kept_7_10y = fields.Float(
-        string="Value Kept 7-10y (%)", digits=(16, 1), aggregator="avg",
-        help="Median asking price at 7-10 years as a share of the price at 1-3 years.")
-    pct_kept_11_15y = fields.Float(string="Value Kept 11-15y (%)", digits=(16, 1), aggregator="avg")
+    # --- market, from Saudi ads -------------------------------------------
+    ads_now = fields.Integer(string="Ads Today", help="Ads of this model in the newest file.")
+    ads_2021 = fields.Integer(string="Ads Used for Value Loss", help="Priced 2021 ads, up to 10 years old.")
+    kept_5y = fields.Float(
+        string="Value Kept After 5 Years (%)", digits=(16, 1), aggregator="avg",
+        help="Share of its price a model keeps after five years. Empty when there are too few ads.")
+    kept_margin = fields.Float(
+        string="Accuracy (+/-)", digits=(16, 1), aggregator=False,
+        help="The real figure is probably within this many points.")
+    yearly_loss = fields.Float(string="Value Lost per Year (%)", digits=(16, 1), aggregator="avg")
+    loss_is_average = fields.Boolean(
+        string="Uses the Market Average", help="Too few ads for this model, so the yearly loss is the usual one.")
     value_band = fields.Selection(
         [("high", "Holds value"), ("medium", "Average"), ("low", "Loses value fast")],
         compute="_compute_value_band", store=True,
-        help="On the value kept at 7-10 years: 50% and above, 40-50%, below 40%.")
+        help="On the value kept after 5 years: 55% and above, 48-55%, below 48%. "
+             "Empty when the figure is missing or not accurate enough.")
+    price_ids = fields.One2many("sevens.market.price", "benchmark_id", string="Market Prices")
     source = fields.Char()
-    data_date = fields.Date(string="Market Data Up To")
 
     # --- our own business, live -------------------------------------------
     units_in_stock = fields.Integer(string="Our Stock", compute="_compute_own")
@@ -59,14 +64,14 @@ class SevensMarketBenchmark(models.Model):
 
     _model_uniq = models.Constraint("unique(model_id)", "This model already has a market benchmark.")
 
-    @api.depends("pct_kept_7_10y")
+    @api.depends("kept_5y", "kept_margin")
     def _compute_value_band(self):
         for rec in self:
-            if not rec.pct_kept_7_10y:
+            if not rec.kept_5y or rec.kept_margin > MAX_MARGIN:
                 rec.value_band = False
-            elif rec.pct_kept_7_10y >= HOLDS_WELL_FROM:
+            elif rec.kept_5y >= HOLDS_WELL_FROM:
                 rec.value_band = "high"
-            elif rec.pct_kept_7_10y >= LOSES_FAST_BELOW:
+            elif rec.kept_5y >= LOSES_FAST_BELOW:
                 rec.value_band = "medium"
             else:
                 rec.value_band = "low"
@@ -100,6 +105,30 @@ class SevensMarketBenchmark(models.Model):
             else:
                 rec.advice = "sell_first" if rec.units_aged else "watch"
 
+    @api.model
+    def load_market(self, values, prices, source):
+        """Replace the whole benchmark with the rows of the two result files."""
+        models = {(m.make_id.name, m.name): m.id for m in self.env["sevens.vehicle.model"].search([])}
+        unknown = sorted({(r["make"], r["model"]) for r in values + prices} - set(models))
+        if unknown:
+            raise UserError(_("Not in the catalogue, nothing loaded: %s",
+                              ", ".join(" ".join(pair) for pair in unknown)))
+        lines = defaultdict(list)
+        for r in prices:
+            lines[r["make"], r["model"]].append(fields.Command.create({
+                "condition": r["condition"], "age": int(r["age"]), "price": float(r["price_sar"]),
+                "ads": int(r["ads"]), "estimated": bool(int(r["estimated"])),
+            }))
+        self.search([]).unlink()
+        self.create([{
+            "model_id": models[r["make"], r["model"]],
+            "ads_now": int(r["ads_now"]), "ads_2021": int(r["ads_2021"]),
+            "kept_5y": float(r["kept_5y"] or 0), "kept_margin": float(r["kept_margin"] or 0),
+            "yearly_loss": float(r["yearly_loss"]), "loss_is_average": bool(int(r["loss_is_average"])),
+            "price_ids": lines[r["make"], r["model"]], "source": source,
+        } for r in values])
+        return {"models": len(values), "prices": len(prices)}
+
     def action_view_vehicles(self):
         self.ensure_one()
         return {
@@ -110,3 +139,28 @@ class SevensMarketBenchmark(models.Model):
             "domain": [("model_id", "=", self.model_id.id),
                        ("state", "in", ("in_stock", "reserved"))],
         }
+
+
+class SevensMarketPrice(models.Model):
+    """The usual asking price of a model at one age, in SAR."""
+
+    _name = "sevens.market.price"
+    _description = "Market Price"
+    _order = "benchmark_id, condition, age"
+
+    benchmark_id = fields.Many2one("sevens.market.benchmark", required=True, ondelete="cascade", index=True)
+    condition = fields.Selection([("new", "New"), ("used", "Used")], required=True)
+    age = fields.Integer(string="Age (Years)", aggregator=False)
+    currency_id = fields.Many2one("res.currency", compute="_compute_currency")
+    price = fields.Monetary(string="Market Price", aggregator="avg", help="Median asking price.")
+    ads = fields.Integer(string="Ads")
+    estimated = fields.Boolean(
+        string="From Nearby Years",
+        help="Fewer than 3 ads at this age, so ads one year older or newer were adjusted and added.")
+
+    _line_uniq = models.Constraint(
+        "unique(benchmark_id, condition, age)", "This age already has a market price.")
+
+    def _compute_currency(self):
+        # the ads are in riyals, whatever currency the company uses
+        self.currency_id = self.env.ref("base.SAR")

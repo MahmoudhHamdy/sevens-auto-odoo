@@ -24,7 +24,7 @@ Functional scope
     "author": "Mahmoud Hamdy",
     "website": "https://github.com/",
     "category": "Sales/Automotive",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "license": "LGPL-3",
     "depends": ["base", "mail", "product"],
     "data": [

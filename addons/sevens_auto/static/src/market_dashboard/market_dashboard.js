@@ -23,6 +23,8 @@ const ADVICE = {
 };
 const BANDS = { high: _t("Holds value"), medium: _t("Average"), low: _t("Loses value fast") };
 
+const ENDS = 9; // models shown on each side of the price chart
+
 /** Marks appear one after the other, only when a chart is first drawn. */
 const ENTER = CALM
     ? false
@@ -269,8 +271,13 @@ export class MarketDashboard extends Component {
     get priceRows() {
         return this.data.models.filter((r) => this.hasPrice(r)).sort((a, b) => a.gap - b.gap);
     }
-    get priceChart() {
+    /** The models furthest from the market on each side; the table has them all. */
+    get priceEnds() {
         const rows = this.priceRows;
+        return rows.length > 2 * ENDS ? [...rows.slice(0, ENDS), ...rows.slice(-ENDS)] : rows;
+    }
+    get priceChart() {
+        const rows = this.priceEnds;
         const reach = Math.ceil((Math.max(10, ...rows.map((r) => Math.abs(r.gap))) + 8) / 10) * 10;
         return {
             type: "bar",
@@ -317,6 +324,10 @@ export class MarketDashboard extends Component {
     get speedRows() {
         return this.data.models.filter((r) => r.sold >= this.data.min_priced);
     }
+    /** Only models whose value loss is known well enough to judge. */
+    get safetyRows() {
+        return this.speedRows.filter((r) => r.band);
+    }
     get speedChart() {
         const average = this.data.kpis.days;
         const good = (r) => r.band === "high" && r.days <= average;
@@ -324,7 +335,7 @@ export class MarketDashboard extends Component {
         const series = (label, test, color, named) => ({
             label,
             named,
-            data: this.speedRows
+            data: this.safetyRows
                 .filter(test)
                 .map((r) => ({ x: r.kept, y: r.days, name: r.name, sold: r.sold })),
             backgroundColor: color,
@@ -347,12 +358,12 @@ export class MarketDashboard extends Component {
                 maintainAspectRatio: false,
                 animation: ENTER,
                 scales: {
-                    x: this.axis(_t("Value kept at 7-10 years (market)"), {
+                    x: this.axis(_t("Value kept after 5 years (market)"), {
                         ticks: { callback: (v) => `${v}%` },
                         // room on both sides for the names
                         scale: {
-                            suggestedMin: Math.min(...this.speedRows.map((r) => r.kept)) - 8,
-                            suggestedMax: Math.max(...this.speedRows.map((r) => r.kept)) + 5,
+                            suggestedMin: Math.min(...this.safetyRows.map((r) => r.kept)) - 8,
+                            suggestedMax: Math.max(...this.safetyRows.map((r) => r.kept)) + 5,
                         },
                     }),
                     y: this.axis(_t("Our days to sell"), { scale: { grace: "10%" } }),

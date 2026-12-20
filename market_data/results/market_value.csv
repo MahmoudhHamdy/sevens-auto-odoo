@@ -1,0 +1,61 @@
+make,model,ads_now,ads_2021,kept_5y,kept_margin,yearly_loss,loss_is_average
+Changan,Alsvin,55,0,,,12.1,1
+Changan,CS35,20,0,,,12.1,1
+Changan,CS75,4,0,,,12.1,1
+Changan,Eado,15,0,,,12.1,1
+Chevrolet,Captiva,43,0,,,12.1,1
+Chevrolet,Groove,23,0,,,12.1,1
+Chevrolet,Malibu,11,26,50.2,11.0,12.9,0
+Chevrolet,Silverado,2,19,63.9,17.3,8.6,0
+Chevrolet,Tahoe,27,115,44.6,2.9,14.9,0
+Ford,Explorer,5,32,43.0,12.3,15.5,0
+Ford,F-150,4,18,36.2,9.4,18.4,0
+Ford,Taurus,65,139,57.4,3.9,10.5,0
+Ford,Territory,33,0,,,12.1,1
+GMC,Sierra,2,58,50.7,3.6,12.7,0
+GMC,Yukon,24,94,45.0,3.9,14.8,0
+Geely,Coolray,11,0,,,12.1,1
+Geely,Emgrand,76,0,,,12.1,1
+Honda,Accord,34,74,52.3,5.1,12.1,0
+Honda,CR-V,8,0,,,12.1,1
+Honda,Pilot,4,0,,,12.1,1
+Hyundai,Accent,175,203,52.4,2.3,12.1,0
+Hyundai,Creta,36,0,,,12.1,1
+Hyundai,Elantra,193,136,48.4,2.7,13.5,0
+Hyundai,H1,2,33,53.5,8.2,11.8,0
+Hyundai,Santa Fe,28,44,57.4,6.0,10.5,0
+Hyundai,Sonata,62,148,49.9,3.3,13.0,0
+Hyundai,Tucson,53,40,52.8,4.7,12.0,0
+Isuzu,D-Max,0,15,48.2,9.0,13.6,0
+Kia,Carnival,11,16,40.8,11.7,16.4,0
+Kia,Cerato,26,46,52.9,5.7,11.9,0
+Kia,Pegas,104,0,,,12.1,1
+Kia,Rio,2,41,55.1,5.4,11.2,0
+Kia,Sorento,7,0,,,12.1,1
+Kia,Sportage,81,30,62.8,8.7,8.9,0
+Lexus,ES,29,82,51.8,3.9,12.3,0
+Lexus,LX,16,56,50.4,2.9,12.8,0
+Lexus,NX,15,0,,,12.1,1
+Lexus,RX,3,19,48.1,10.7,13.6,0
+MG,MG ZS,22,0,,,12.1,1
+MG,MG5,40,0,,,12.1,1
+MG,RX5,10,0,,,12.1,1
+Mazda,CX-5,16,0,,,12.1,1
+Mazda,CX-9,26,37,44.5,5.1,15.0,0
+Mazda,Mazda 3,4,22,57.8,19.4,10.4,0
+Mazda,Mazda 6,44,50,49.0,5.0,13.3,0
+Mitsubishi,L200,21,0,,,12.1,1
+Mitsubishi,Pajero,19,69,56.7,5.3,10.7,0
+Nissan,Altima,29,28,47.3,11.0,13.9,0
+Nissan,Patrol,34,46,52.3,6.4,12.2,0
+Nissan,Sunny,94,83,60.0,4.1,9.7,0
+Nissan,X-Trail,51,0,,,12.1,1
+Toyota,Camry,108,157,52.9,4.0,12.0,0
+Toyota,Corolla,159,117,56.0,2.9,11.0,0
+Toyota,Fortuner,49,81,54.7,3.8,11.4,0
+Toyota,Hilux,39,143,57.7,4.5,10.4,0
+Toyota,Innova,19,51,52.8,5.2,12.0,0
+Toyota,Land Cruiser,35,151,60.0,2.5,9.7,0
+Toyota,Prado,47,67,57.5,3.5,10.5,0
+Toyota,RAV4,60,33,51.7,4.4,12.4,0
+Toyota,Yaris,184,72,55.8,4.0,11.0,0
