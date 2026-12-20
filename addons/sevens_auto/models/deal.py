@@ -62,10 +62,14 @@ class SevensDeal(models.Model):
     )
     note = fields.Text()
 
-    _sql_constraints = [
-        ("deal_name_uniq", "unique(name)", "Deal reference must be unique."),
-        ("sale_price_positive", "CHECK(sale_price >= 0)", "Sale price cannot be negative."),
-    ]
+    _deal_name_uniq = models.Constraint(
+        'unique(name)',
+        "Deal reference must be unique.",
+    )
+    _sale_price_positive = models.Constraint(
+        'CHECK(sale_price >= 0)',
+        "Sale price cannot be negative.",
+    )
 
     @api.depends("list_price", "discount_amount")
     def _compute_sale_price(self):

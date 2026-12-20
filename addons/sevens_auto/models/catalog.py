@@ -14,9 +14,10 @@ class SevensVehicleMake(models.Model):
     model_ids = fields.One2many("sevens.vehicle.model", "make_id", string="Models")
     model_count = fields.Integer(compute="_compute_model_count")
 
-    _sql_constraints = [
-        ("make_name_uniq", "unique(name)", "This make already exists."),
-    ]
+    _make_name_uniq = models.Constraint(
+        'unique(name)',
+        "This make already exists.",
+    )
 
     def _compute_model_count(self):
         for make in self:
@@ -27,7 +28,7 @@ class SevensVehicleModel(models.Model):
     _name = "sevens.vehicle.model"
     _description = "Vehicle Model"
     _order = "make_id, name"
-    _rec_names_search = ["name", "make_id.name"]
+    _rec_names_search = ("name", "make_id.name")
 
     name = fields.Char(string="Model", required=True, index=True)
     name_ar = fields.Char(string="Model (Arabic)")
@@ -46,9 +47,10 @@ class SevensVehicleModel(models.Model):
     )
     active = fields.Boolean(default=True)
 
-    _sql_constraints = [
-        ("model_uniq", "unique(make_id, name)", "This model already exists for that make."),
-    ]
+    _model_uniq = models.Constraint(
+        'unique(make_id, name)',
+        "This model already exists for that make.",
+    )
 
     def _compute_display_name(self):
         for rec in self:
@@ -67,6 +69,7 @@ class SevensBranch(models.Model):
     manager_id = fields.Many2one("res.users", string="Branch Manager")
     active = fields.Boolean(default=True)
 
-    _sql_constraints = [
-        ("branch_code_uniq", "unique(code)", "Branch code must be unique."),
-    ]
+    _branch_code_uniq = models.Constraint(
+        'unique(code)',
+        "Branch code must be unique.",
+    )

@@ -20,7 +20,7 @@ class SevensVehicle(models.Model):
     _description = "Vehicle Unit"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "purchase_date desc, id desc"
-    _rec_names_search = ["name", "vin", "plate_number"]
+    _rec_names_search = ("name", "vin", "plate_number")
 
     name = fields.Char(
         string="Reference", required=True, copy=False, readonly=True,
@@ -102,10 +102,14 @@ class SevensVehicle(models.Model):
     )
     active = fields.Boolean(default=True)
 
-    _sql_constraints = [
-        ("vin_uniq", "unique(vin)", "A vehicle with this VIN already exists in the system."),
-        ("purchase_cost_positive", "CHECK(purchase_cost >= 0)", "Purchase cost cannot be negative."),
-    ]
+    _vin_uniq = models.Constraint(
+        'unique(vin)',
+        "A vehicle with this VIN already exists in the system.",
+    )
+    _purchase_cost_positive = models.Constraint(
+        'CHECK(purchase_cost >= 0)',
+        "Purchase cost cannot be negative.",
+    )
 
     # ------------------------------------------------------------------
     # Compute

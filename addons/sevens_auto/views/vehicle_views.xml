@@ -19,12 +19,12 @@
                 <filter name="f_sold" string="Sold" domain="[('state', '=', 'sold')]"/>
                 <separator/>
                 <filter name="f_aged" string="Aged over 90 days"
-                        domain="[('state', 'in', ('in_stock', 'reserved')), ('purchase_date', '&lt;=', (context_today() - datetime.timedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                        domain="[('state', 'in', ('in_stock', 'reserved')), ('purchase_date', '&lt;=', 'today -90d')]"/>
                 <filter name="f_no_price" string="Missing Asking Price"
                         domain="[('asking_price', '&lt;=', 0)]"/>
                 <separator/>
                 <filter name="f_purchase_date" string="Acquisition Date" date="purchase_date"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="g_branch" string="Showroom" context="{'group_by': 'branch_id'}"/>
                     <filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/>
@@ -88,7 +88,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_deals" type="object" class="oe_stat_button" icon="fa-handshake-o">
+                        <button name="action_view_deals" type="object" class="oe_stat_button" icon="handshake">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Deals</span>
                             </div>

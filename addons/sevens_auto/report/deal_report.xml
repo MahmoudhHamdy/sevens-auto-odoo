@@ -5,7 +5,6 @@
         <field name="model">sevens.deal</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sevens_auto.report_sevens_deal</field>
-        <field name="report_file">sevens_auto.report_sevens_deal</field>
         <field name="binding_model_id" ref="model_sevens_deal"/>
         <field name="binding_type">report</field>
         <field name="print_report_name">'Contract - %s' % (object.name)</field>

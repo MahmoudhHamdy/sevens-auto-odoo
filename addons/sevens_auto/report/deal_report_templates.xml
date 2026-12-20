@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_sevens_deal_document">
+        <t t-set="doc" t-value="doc.with_context(lang=doc.customer_id.lang or 'en_US')"/>
         <t t-call="web.external_layout">
-            <t t-set="doc" t-value="doc.with_context(lang=doc.customer_id.lang or 'en_US')"/>
             <div class="page">
                 <h2 class="text-center">Vehicle Sales Contract / عقد بيع مركبة</h2>
                 <h4 class="text-center text-muted"><span t-field="doc.name"/></h4>

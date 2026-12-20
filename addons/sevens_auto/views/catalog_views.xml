@@ -34,7 +34,7 @@
             <search string="Models">
                 <field name="name"/>
                 <field name="make_id"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/>
                     <filter name="g_segment" string="Segment" context="{'group_by': 'segment'}"/>
                 </group>

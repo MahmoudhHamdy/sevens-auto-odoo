@@ -18,7 +18,7 @@
                 <separator/>
                 <filter name="f_mine" string="My Deals" domain="[('salesperson_id', '=', uid)]"/>
                 <filter name="f_this_month" string="This Month" date="deal_date"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="g_salesperson" string="Salesperson" context="{'group_by': 'salesperson_id'}"/>
                     <filter name="g_branch" string="Showroom" context="{'group_by': 'branch_id'}"/>

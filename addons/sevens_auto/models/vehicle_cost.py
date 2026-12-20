@@ -29,6 +29,7 @@ class SevensVehicleCost(models.Model):
     currency_id = fields.Many2one(related="vehicle_id.currency_id", readonly=True)
     company_id = fields.Many2one(related="vehicle_id.company_id", store=True, readonly=True)
 
-    _sql_constraints = [
-        ("amount_positive", "CHECK(amount >= 0)", "A cost line cannot be negative."),
-    ]
+    _amount_positive = models.Constraint(
+        'CHECK(amount >= 0)',
+        "A cost line cannot be negative.",
+    )

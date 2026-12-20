@@ -119,7 +119,7 @@ def main():
             "name": row["name"],
             "login": row["login"],
             "password": "sevens-demo-2026",
-            "groups_id": [(6, 0, [group_user, group_agent])],
+            "group_ids": [(6, 0, [group_user, group_agent])],
         })
         login_to_uid[row["login"]] = uid
     print("  %d salespeople ready" % len(login_to_uid))
@@ -138,7 +138,6 @@ def main():
         "ref": r["ref"],
         "name": r["name"],
         "is_company": r["is_company"] == "1",
-        "company_type": "company" if r["is_company"] == "1" else "person",
         "street": r["street"] or False,
         "city": r["city"] or False,
         "phone": r["phone"] or False,

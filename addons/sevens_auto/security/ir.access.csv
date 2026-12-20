@@ -1,0 +1,17 @@
+id,name,model_id,group_id/id,operation,domain
+access_sevens_vehicle_agent,sevens.vehicle.agent,sevens.vehicle,sevens_auto.group_sevens_agent,cru,
+access_sevens_vehicle_manager,sevens.vehicle.manager,sevens.vehicle,sevens_auto.group_sevens_manager,crud,
+rule_vehicle_company,Vehicle: multi-company,sevens.vehicle,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sevens_vehicle_cost_agent,sevens.vehicle.cost.agent,sevens.vehicle.cost,sevens_auto.group_sevens_agent,cru,
+access_sevens_vehicle_cost_manager,sevens.vehicle.cost.manager,sevens.vehicle.cost,sevens_auto.group_sevens_manager,crud,
+access_sevens_deal_agent,Deal: own records only,sevens.deal,sevens_auto.group_sevens_agent,cru,"[('salesperson_id', '=', user.id)]"
+access_sevens_deal_manager,Deal: all records,sevens.deal,sevens_auto.group_sevens_manager,crud,
+rule_deal_company,Deal: multi-company,sevens.deal,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sevens_make_agent,sevens.vehicle.make.agent,sevens.vehicle.make,sevens_auto.group_sevens_agent,r,
+access_sevens_make_manager,sevens.vehicle.make.manager,sevens.vehicle.make,sevens_auto.group_sevens_manager,crud,
+access_sevens_model_agent,sevens.vehicle.model.agent,sevens.vehicle.model,sevens_auto.group_sevens_agent,r,
+access_sevens_model_manager,sevens.vehicle.model.manager,sevens.vehicle.model,sevens_auto.group_sevens_manager,crud,
+access_sevens_branch_agent,sevens.branch.agent,sevens.branch,sevens_auto.group_sevens_agent,r,
+access_sevens_branch_manager,sevens.branch.manager,sevens.branch,sevens_auto.group_sevens_manager,crud,
+access_sevens_sales_report_agent,Sales Analysis: own records only,sevens.sales.report,sevens_auto.group_sevens_agent,r,"[('salesperson_id', '=', user.id)]"
+access_sevens_sales_report_manager,Sales Analysis: all records,sevens.sales.report,sevens_auto.group_sevens_manager,r,

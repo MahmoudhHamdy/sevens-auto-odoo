@@ -17,7 +17,7 @@
                 <filter name="f_lost" string="Lost Only" domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
                 <filter name="f_date" string="Deal Date" date="deal_date"/>
-                <group expand="1" string="Group By">
+                <group>
                     <filter name="g_month" string="Month" context="{'group_by': 'deal_date:month'}"/>
                     <filter name="g_branch" string="Showroom" context="{'group_by': 'branch_id'}"/>
                     <filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/>

@@ -29,7 +29,7 @@ Functional scope
     "depends": ["base", "mail", "product"],
     "data": [
         "security/sevens_security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/ir_sequence_data.xml",
         "data/catalog_data.xml",
         "views/vehicle_views.xml",
