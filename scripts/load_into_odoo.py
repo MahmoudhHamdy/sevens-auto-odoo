@@ -146,6 +146,11 @@ def main():
     new_ids = o.create_many("res.partner", vals, "partners") if vals else []
     for r, pid in zip(to_create, new_ids):
         existing[r["ref"]] = pid
+    # Odoo 20 computes is_company from the VAT number and overrides the value
+    # passed to create(), so set it once the partners exist.
+    company_ids = [existing[r["ref"]] for r in partner_rows if r["is_company"] == "1"]
+    if company_ids:
+        o.call("res.partner", "write", company_ids, {"is_company": True})
     partner_by_ref = existing
     partner_by_name = {r["name"]: partner_by_ref[r["ref"]] for r in partner_rows}
 
