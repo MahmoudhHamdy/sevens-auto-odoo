@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_sevens_market_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">sevens_auto.market_dashboard</field>
+        <field name="path">sevens-dashboard</field>
+    </record>
+
+</odoo>

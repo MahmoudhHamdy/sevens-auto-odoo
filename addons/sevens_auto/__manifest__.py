@@ -24,7 +24,7 @@ Functional scope
     "author": "Mahmoud Hamdy",
     "website": "https://github.com/",
     "category": "Sales/Automotive",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "license": "LGPL-3",
     "depends": ["base", "mail", "product"],
     "data": [
@@ -37,10 +37,16 @@ Functional scope
         "views/catalog_views.xml",
         "views/sales_report_views.xml",
         "views/market_benchmark_views.xml",
+        "views/market_dashboard_views.xml",
         "report/deal_report.xml",
         "report/deal_report_templates.xml",
         "views/menus.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "sevens_auto/static/src/market_dashboard/**/*",
+        ],
+    },
     "application": True,
     "installable": True,
 }

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sevens_auto.MarketChart">
+        <div class="position-relative w-100" t-att-style="'height:' + this.props.height + 'px'">
+            <canvas t-ref="this.chart.ref" role="img" t-att-aria-label="this.props.label"/>
+        </div>
+    </t>
+
+    <t t-name="sevens_auto.MarketDashboard">
+        <div class="o_sevens_dashboard h-100 overflow-auto p-3 p-lg-4">
+            <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+                <div class="me-auto">
+                    <h1 class="h3 mb-1">Our Business vs the Market</h1>
+                    <div class="text-muted">
+                        Compares <t t-out="this.num(this.data.coverage.sold)"/> of <t t-out="this.num(this.data.coverage.sold_all)"/> sold cars
+                        and <t t-out="this.num(this.data.coverage.stock)"/> of <t t-out="this.num(this.data.coverage.stock_all)"/> cars in stock.
+                        The other models have no market data.
+                    </div>
+                </div>
+                <label>
+                    <span class="d-block small text-muted">Sales period</span>
+                    <select class="form-select" t-on-change="(ev) => this.setFilter('period', ev.target.value)">
+                        <option t-foreach="this.periods" t-as="p" t-key="p[0]" t-att-value="p[0]"
+                                t-att-selected="p[0] === this.state.period" t-out="p[1]"/>
+                    </select>
+                </label>
+                <label>
+                    <span class="d-block small text-muted">Showroom</span>
+                    <select class="form-select" t-on-change="(ev) => this.setFilter('branch', ev.target.value)">
+                        <option value="">All showrooms</option>
+                        <option t-foreach="this.data.branches" t-as="b" t-key="b.id" t-att-value="b.id"
+                                t-att-selected="'' + b.id === this.state.branch" t-out="b.name"/>
+                    </select>
+                </label>
+            </div>
+
+            <div t-att-class="{ 'opacity-50': this.state.loading }">
+                <div t-if="!this.data.models.length" class="alert alert-info">
+                    There are no cars to compare for this choice. Pick another period or showroom,
+                    or load the market data first.
+                </div>
+                <t t-else="">
+                    <div class="o_sevens_grid o_sevens_tiles mb-3">
+                        <div class="o_sevens_card">
+                            <div class="text-muted">Our prices vs market</div>
+                            <div class="o_sevens_value" t-out="this.gap(this.data.kpis.gap)"/>
+                            <div class="small text-muted"><t t-out="this.data.kpis.priced"/> sold cars, same model and age</div>
+                        </div>
+                        <div class="o_sevens_card">
+                            <div class="text-muted">Days to sell fast-losing models</div>
+                            <div class="o_sevens_value" t-out="this.num(this.data.kpis.days_low)"/>
+                            <div class="small text-muted">Other models: <t t-out="this.num(this.data.kpis.days_rest)"/> days</div>
+                        </div>
+                        <div class="o_sevens_card">
+                            <div class="text-muted">Value lost while waiting</div>
+                            <div class="o_sevens_value"><t t-out="this.num(this.data.kpis.loss, 1)"/>%</div>
+                            <div class="small text-muted">Estimate. Our margin is <t t-out="this.num(this.data.kpis.margin, 1)"/>%</div>
+                        </div>
+                        <div class="o_sevens_card">
+                            <div class="text-muted">Stock over <t t-out="this.data.aged_after"/> days, today</div>
+                            <div class="o_sevens_value"><t t-out="this.data.kpis.aged"/> of <t t-out="this.data.kpis.stock"/></div>
+                            <div class="small text-muted"><t t-out="this.money(this.data.kpis.aged_cost)"/> of our money</div>
+                        </div>
+                    </div>
+
+                    <h2 class="h5 mt-4" t-if="this.data.insights.length">What to do now</h2>
+                    <div class="o_sevens_grid o_sevens_insights mb-3">
+                        <div t-foreach="this.data.insights" t-as="i" t-key="i.kind" class="o_sevens_card">
+                            <div class="fw-bold mb-1"><i class="oi me-2 text-muted" t-att-data-icon="this.icon(i)"/><t t-out="i.title"/></div>
+                            <div t-out="i.text"/>
+                            <div class="mt-2 fw-bold"><i class="oi me-2 text-muted" data-icon="arrow_forward"/><t t-out="i.action"/></div>
+                        </div>
+                    </div>
+
+                    <div class="o_sevens_grid o_sevens_charts mb-3">
+                        <div class="o_sevens_card">
+                            <h2 class="h5 mb-1">Are our prices right?</h2>
+                            <div class="text-muted mb-2">Red: we sell below the market. Blue: above it.
+                                Models with <t t-out="this.data.min_priced"/> or more compared sales.</div>
+                            <MarketChart t-if="this.priceRows.length" config="this.priceChart"
+                                         height="70 + this.priceRows.length * 34"
+                                         label="'Our price against the market price, by model. The same numbers are in the table below.'"/>
+                            <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
+                        </div>
+                        <div class="d-flex flex-column gap-3">
+                            <div class="o_sevens_card">
+                                <h2 class="h5 mb-1">Which models are safe, and which are a risk?</h2>
+                                <div class="text-muted mb-2">Best place: low and to the right.</div>
+                                <MarketChart t-if="this.speedRows.length" config="this.speedChart" height="340"
+                                             label="'Value kept on the market against our days to sell, by model. The same numbers are in the table below.'"/>
+                                <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
+                            </div>
+                            <div class="o_sevens_card">
+                                <h2 class="h5 mb-1">How much margin does waiting cost?</h2>
+                                <div class="text-muted mb-2">The models that lose the most before we sell them.</div>
+                                <MarketChart t-if="this.lossRows.length" config="this.lossChart"
+                                             height="90 + this.lossRows.length * 36"
+                                             label="'Our margin and the estimated value lost before sale, by model. The same numbers are in the table below.'"/>
+                                <div t-else="" class="text-muted py-4">Not enough sales for this choice.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_sevens_card mb-3">
+                        <h2 class="h5 mb-1">Cars to sell first</h2>
+                        <div class="text-muted mb-2">In stock over <t t-out="this.data.aged_after"/> days, by what each month of waiting costs. Click a car to open it.</div>
+                        <div class="table-responsive" t-if="this.agedCars.length">
+                            <table class="table table-hover mb-0">
+                                <thead><tr>
+                                    <th>Car</th><th>Showroom</th><th>On the market</th>
+                                    <th class="text-end">Days in stock</th><th class="text-end">Our cost</th>
+                                    <th class="text-end">Value lost so far</th><th class="text-end">Loss per month</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="this.agedCars" t-as="c" t-key="c.id">
+                                        <td><a href="#" t-on-click.prevent="() => this.openCar(c)" t-out="c.name"/>
+                                            <span class="text-muted ms-2" t-out="c.ref"/></td>
+                                        <td t-out="c.branch"/>
+                                        <td t-out="this.band(c)"/>
+                                        <td class="text-end" t-out="this.num(c.days)"/>
+                                        <td class="text-end" t-out="this.money(c.cost)"/>
+                                        <td class="text-end" t-out="this.money(c.lost)"/>
+                                        <td class="text-end fw-bold" t-out="this.money(c.monthly)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div t-else="" class="text-muted py-2">No compared car has been in stock that long.</div>
+                    </div>
+
+                    <div class="o_sevens_card mb-3">
+                        <h2 class="h5 mb-1">All compared models</h2>
+                        <div class="text-muted mb-2">Every number behind the charts. Click a model to see its cars.</div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead><tr>
+                                    <th>Model</th><th>On the market</th>
+                                    <th class="text-end">Value kept 7-10y</th><th class="text-end">Sold</th>
+                                    <th class="text-end">Price vs market</th><th class="text-end">Days to sell</th>
+                                    <th class="text-end">Margin</th><th class="text-end">Lost while waiting</th>
+                                    <th class="text-end">In stock</th><th class="text-end">Over <t t-out="this.data.aged_after"/> days</th>
+                                    <th>Advice</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="this.data.models" t-as="r" t-key="r.id">
+                                        <td><a href="#" t-on-click.prevent="() => this.openModel(r)" t-out="r.name"/></td>
+                                        <td t-out="this.band(r)"/>
+                                        <td class="text-end"><t t-out="this.num(r.kept, 1)"/>%</td>
+                                        <td class="text-end" t-out="r.sold"/>
+                                        <td class="text-end" t-out="this.hasPrice(r) ? this.gap(r.gap) : '–'"/>
+                                        <td class="text-end" t-out="r.sold ? this.num(r.days) : '–'"/>
+                                        <td class="text-end" t-out="r.sold ? this.num(r.margin, 1) + '%' : '–'"/>
+                                        <td class="text-end" t-out="r.sold ? this.num(r.loss, 1) + '%' : '–'"/>
+                                        <td class="text-end" t-out="r.stock"/>
+                                        <td class="text-end" t-out="r.aged"/>
+                                        <td><span t-if="r.advice" t-att-class="'badge ' + this.advice(r).cls">
+                                            <i class="oi me-1" t-att-data-icon="this.advice(r).icon"/><t t-out="this.advice(r).label"/></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="small text-muted">
+                        Market: median US asking prices from BigQuery<t t-if="this.data.data_date">, up to <t t-out="this.data.data_date"/></t>,
+                        converted at 3.75 SAR per USD. Saudi prices can differ, so use the gaps to compare models with each other.
+                        "Lost while waiting" is an estimate: the market's yearly fall in value, spread evenly over the days we hold a car.
+                        The sales period does not change the stock numbers, which are always today's.
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

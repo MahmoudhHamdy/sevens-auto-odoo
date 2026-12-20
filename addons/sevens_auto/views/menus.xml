@@ -4,6 +4,9 @@
     <menuitem id="menu_sevens_root" name="Automotive" web_icon="sevens_auto,static/description/icon.png"
               sequence="15" groups="group_sevens_agent"/>
 
+    <menuitem id="menu_sevens_dashboard" name="Dashboard" parent="menu_sevens_root" sequence="5"
+              action="action_sevens_market_dashboard" groups="group_sevens_manager"/>
+
     <menuitem id="menu_sevens_inventory" name="Inventory" parent="menu_sevens_root" sequence="10"/>
     <menuitem id="menu_sevens_vehicle" name="Vehicles" parent="menu_sevens_inventory"
               action="action_sevens_vehicle" sequence="10"/>

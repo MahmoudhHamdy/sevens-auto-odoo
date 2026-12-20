@@ -5,3 +5,4 @@ from . import vehicle_cost
 from . import deal
 from . import sales_report
 from . import market_benchmark
+from . import market_dashboard
