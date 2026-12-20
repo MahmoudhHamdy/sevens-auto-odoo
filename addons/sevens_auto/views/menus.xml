@@ -14,6 +14,9 @@
     <menuitem id="menu_sevens_deal" name="Deals" parent="menu_sevens_sales"
               action="action_sevens_deal" sequence="10"/>
 
+    <menuitem id="menu_sevens_market" name="Market Data" parent="menu_sevens_root" sequence="25"
+              action="action_sevens_market_benchmark"/>
+
     <menuitem id="menu_sevens_reporting" name="Reporting" parent="menu_sevens_root" sequence="30"
               groups="group_sevens_manager"/>
     <menuitem id="menu_sevens_sales_report" name="Sales Analysis" parent="menu_sevens_reporting"

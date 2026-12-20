@@ -15,3 +15,5 @@ access_sevens_branch_agent,sevens.branch.agent,sevens.branch,sevens_auto.group_s
 access_sevens_branch_manager,sevens.branch.manager,sevens.branch,sevens_auto.group_sevens_manager,crud,
 access_sevens_sales_report_agent,Sales Analysis: own records only,sevens.sales.report,sevens_auto.group_sevens_agent,r,"[('salesperson_id', '=', user.id)]"
 access_sevens_sales_report_manager,Sales Analysis: all records,sevens.sales.report,sevens_auto.group_sevens_manager,r,
+access_sevens_market_agent,sevens.market.benchmark.agent,sevens.market.benchmark,sevens_auto.group_sevens_agent,r,
+access_sevens_market_manager,sevens.market.benchmark.manager,sevens.market.benchmark,sevens_auto.group_sevens_manager,crud,

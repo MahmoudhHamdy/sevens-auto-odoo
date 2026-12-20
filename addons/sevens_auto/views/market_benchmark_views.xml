@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sevens_market_benchmark_search" model="ir.ui.view">
+        <field name="name">sevens.market.benchmark.search</field>
+        <field name="model">sevens.market.benchmark</field>
+        <field name="arch" type="xml">
+            <search string="Market Data">
+                <field name="model_id"/>
+                <field name="make_id"/>
+                <filter name="f_high" string="Holds value" domain="[('value_band', '=', 'high')]"/>
+                <filter name="f_medium" string="Average" domain="[('value_band', '=', 'medium')]"/>
+                <filter name="f_low" string="Loses value fast" domain="[('value_band', '=', 'low')]"/>
+                <group>
+                    <filter name="g_band" string="Value Band" context="{'group_by': 'value_band'}"/>
+                    <filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_sevens_market_benchmark_list" model="ir.ui.view">
+        <field name="name">sevens.market.benchmark.list</field>
+        <field name="model">sevens.market.benchmark</field>
+        <field name="arch" type="xml">
+            <list string="Market Data" create="false">
+                <field name="model_id"/>
+                <field name="listings" string="Listings"/>
+                <field name="usd_1_3y" optional="hide"/>
+                <field name="usd_7_10y" optional="hide"/>
+                <field name="pct_kept_4_6y" string="Kept 4-6y %" optional="show"/>
+                <field name="pct_kept_7_10y" string="Kept 7-10y %"/>
+                <field name="value_band" widget="badge" decoration-success="value_band == 'high'"
+                       decoration-danger="value_band == 'low'"/>
+                <field name="units_in_stock"/>
+                <field name="units_aged" string="60+ Days"/>
+                <field name="capital_in_stock" optional="hide"/>
+                <field name="units_sold" optional="hide"/>
+                <field name="avg_margin_pct" string="Margin %"/>
+                <field name="avg_days_to_sell" string="Days to Sell"/>
+                <field name="advice" widget="badge" decoration-danger="advice == 'sell_first'"
+                       decoration-warning="advice == 'watch'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sevens_market_benchmark_form" model="ir.ui.view">
+        <field name="name">sevens.market.benchmark.form</field>
+        <field name="model">sevens.market.benchmark</field>
+        <field name="arch" type="xml">
+            <form string="Market Data" create="false" edit="false">
+                <header>
+                    <button name="action_view_vehicles" string="View Our Stock" type="object"
+                            class="btn-primary" invisible="not units_in_stock"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="model_id"/></h1>
+                    </div>
+                    <group>
+                        <group string="Market">
+                            <field name="value_band" widget="badge" decoration-success="value_band == 'high'"
+                                   decoration-danger="value_band == 'low'"/>
+                            <field name="listings"/>
+                            <field name="usd_1_3y"/>
+                            <field name="usd_4_6y"/>
+                            <field name="usd_7_10y"/>
+                            <field name="usd_11_15y"/>
+                            <field name="pct_kept_4_6y"/>
+                            <field name="pct_kept_7_10y"/>
+                            <field name="pct_kept_11_15y"/>
+                        </group>
+                        <group string="Our Business">
+                            <field name="advice" widget="badge" decoration-danger="advice == 'sell_first'"
+                                   decoration-warning="advice == 'watch'" invisible="not advice"/>
+                            <field name="units_in_stock"/>
+                            <field name="units_aged"/>
+                            <field name="capital_in_stock"/>
+                            <field name="units_sold"/>
+                            <field name="avg_margin_pct"/>
+                            <field name="avg_days_to_sell"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Source">
+                        <field name="source"/>
+                        <field name="data_date"/>
+                    </group>
+                    <p class="text-muted">
+                        Market figures are US asking prices. They show how quickly a model loses value,
+                        not what it costs in Saudi Arabia.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sevens_market_benchmark_graph" model="ir.ui.view">
+        <field name="name">sevens.market.benchmark.graph</field>
+        <field name="model">sevens.market.benchmark</field>
+        <field name="arch" type="xml">
+            <graph string="Value Kept at 7-10 Years" type="bar" order="DESC">
+                <field name="model_id"/>
+                <field name="pct_kept_7_10y" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_sevens_market_benchmark" model="ir.actions.act_window">
+        <field name="name">Market Data</field>
+        <field name="res_model">sevens.market.benchmark</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="search_view_id" ref="view_sevens_market_benchmark_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No market data loaded yet</p>
+            <p>Run scripts/load_market_data.py to load the BigQuery results.</p>
+        </field>
+    </record>
+
+</odoo>
