@@ -44,16 +44,16 @@
             <list string="Price Review" create="false" default_order="purchase_date">
                 <field name="display_name" string="Car"/>
                 <field name="branch_id" optional="show"/>
-                <field name="days_in_stock"/>
+                <field name="days_in_stock" string="Days"/>
                 <field name="total_cost" string="Our Cost" optional="show"/>
                 <field name="asking_price" string="Our Price"/>
                 <field name="market_price" invisible="not market_price"/>
-                <field name="market_gap_pct" invisible="not market_price"/>
+                <field name="market_gap_pct" string="vs Market %" invisible="not market_price"/>
                 <field name="suggested_price" invisible="not market_price"/>
-                <field name="price_advice" widget="badge" decoration-success="price_advice == 'fine'"
+                <field name="price_advice" width="160px" widget="badge" decoration-success="price_advice == 'fine'"
                        decoration-warning="price_advice in ('raise', 'cost')"
                        decoration-danger="price_advice == 'lower'"/>
-                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
                 <field name="currency_id" column_invisible="1"/>
             </list>
         </field>

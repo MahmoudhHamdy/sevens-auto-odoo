@@ -42,7 +42,7 @@ class SevensVehicle(models.Model):
              "Never below our cost, and never higher than today's price for a car over 60 days.")
     price_advice = fields.Selection(
         [("lower", "Lower the price"), ("raise", "Raise the price"), ("fine", "Price is fine"),
-         ("cost", "Market is below our cost"), ("none", "No market price")],
+         ("cost", "Market below cost"), ("none", "No market price")],
         compute="_compute_price_check")
     price_big_gap = fields.Boolean(compute="_compute_price_check")
     price_review_level = fields.Integer(
