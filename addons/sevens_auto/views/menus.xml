@@ -12,6 +12,8 @@
               action="action_sevens_vehicle" sequence="10"/>
     <menuitem id="menu_sevens_vehicle_stock" name="Stock Ageing" parent="menu_sevens_inventory"
               action="action_sevens_vehicle_stock" sequence="20"/>
+    <menuitem id="menu_sevens_price_review" name="Price Review" parent="menu_sevens_inventory"
+              action="action_sevens_price_review" sequence="30" groups="group_sevens_manager"/>
 
     <menuitem id="menu_sevens_sales" name="Sales" parent="menu_sevens_root" sequence="20"/>
     <menuitem id="menu_sevens_deal" name="Deals" parent="menu_sevens_sales"

@@ -181,6 +181,18 @@ medians and rates calculated from them; those made from the first file
 **Coverage:** 60 of the 70 models. 453 of 538 sold cars have market data, and 291
 have a price for the same model, age and condition.
 
+**From number to action**
+
+- *Suggested price.* Each unsold car shows the market price, our gap to it and a
+  suggestion: the market price, 3% lower after 60 days in stock, 6% lower after
+  120. It never goes below cost, and never above today's price for a car over 60
+  days. A manager applies it with one button; nothing changes by itself.
+- *Price review reminder.* A daily job gives the showroom manager one activity per
+  car at day 60 and one at day 120. It closes when the price changes or the car is
+  reserved.
+- The 3% and 6% steps are starting assumptions, set as constants at the top of
+  `models/price_review.py`. They should be tuned on real sales.
+
 **Limits:** ads show asking prices, not final prices. Mileage and trim are not
 adjusted for. The company's own sales are synthetic, so the gaps show what the
 tool can find; they are not findings about a real company.
@@ -210,9 +222,10 @@ psql -U odoo -d <database> -f sql/kpi_queries.sql
 
 ## Verification
 
-The module was installed on a clean **Odoo 18.0 Community** instance against
-PostgreSQL 16, the full dataset was loaded through the XML-RPC script, and the
-result was checked end to end:
+This branch runs on **Odoo 20.0 Community** with PostgreSQL 16. The module was first
+verified on a clean Odoo 18.0 instance (the `main` branch), where the checks below
+were made. After the port to 20.0 the dataset was loaded again and the published
+totals came out the same: 538 delivered, SAR 40,978,960 revenue, 9.93% margin.
 
 | Check | Result |
 |---|---|
@@ -224,16 +237,17 @@ result was checked end to end:
 | Record rules | manager sees 1,057 deals, a sales agent sees only their own 78 |
 | Analytics SQL | all 10 queries run clean; figures match the module's own stored fields |
 
-### Odoo 17
-
-The views use Odoo 18 syntax (`<list>`, `<chatter/>`). For 17.0:
+Automated tests cover the price suggestion, the reminders and the access rules:
 
 ```bash
-python scripts/downgrade_to_odoo17.py --check   # see what would change
-python scripts/downgrade_to_odoo17.py           # convert
+odoo -d <database> -u sevens_auto --test-tags /sevens_auto --stop-after-init --http-port 8099
 ```
 
-The Python side already handles the `group_operator` / `aggregator` rename itself.
+### Other Odoo versions
+
+This branch uses Odoo 20 features (`ir.access.csv`, OWL 3) and does not run on older
+versions. For Odoo 18.0 use the `main` branch; `scripts/downgrade_to_odoo17.py`
+converts that branch to 17.0.
 
 ---
 

@@ -24,7 +24,7 @@ Functional scope
     "author": "Mahmoud Hamdy",
     "website": "https://github.com/",
     "category": "Sales/Automotive",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "license": "LGPL-3",
     "depends": ["base", "mail", "product"],
     "data": [
@@ -32,7 +32,9 @@ Functional scope
         "security/ir.access.csv",
         "data/ir_sequence_data.xml",
         "data/catalog_data.xml",
+        "data/price_review_data.xml",
         "views/vehicle_views.xml",
+        "views/price_review_views.xml",
         "views/deal_views.xml",
         "views/catalog_views.xml",
         "views/sales_report_views.xml",

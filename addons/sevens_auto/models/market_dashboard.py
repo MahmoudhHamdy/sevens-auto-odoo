@@ -75,12 +75,6 @@ class SevensMarketDashboard(models.AbstractModel):
                 for model_id, b in benchmarks.items() for line in b.price_ids}
 
     @api.model
-    def _price_key(self, vehicle, year):
-        # a certified car is a used car that we checked
-        condition = "new" if vehicle.condition == "new" else "used"
-        return vehicle.model_id.id, condition, year - vehicle.model_year
-
-    @api.model
     def _model_rows(self, benchmarks, sold, stock, today):
         sold_by, stock_by = defaultdict(list), defaultdict(list)
         for v in sold:
@@ -96,7 +90,7 @@ class SevensMarketDashboard(models.AbstractModel):
             ours = market = 0.0
             priced = 0
             for v in units:
-                ref = prices.get(self._price_key(v, v.sale_date.year))
+                ref = prices.get(v._market_key(v.sale_date.year))
                 if ref:
                     ours, market, priced = ours + v.sale_price, market + ref, priced + 1
             n = len(units)
@@ -129,7 +123,7 @@ class SevensMarketDashboard(models.AbstractModel):
             b = benchmarks[v.model_id.id]
             days = (today - v.purchase_date).days
             yearly = v.total_cost * b.yearly_loss / 100.0
-            ref = prices.get(self._price_key(v, today.year))
+            ref = prices.get(v._market_key(today.year))
             cars.append({
                 "id": v.id,
                 "ref": v.name,

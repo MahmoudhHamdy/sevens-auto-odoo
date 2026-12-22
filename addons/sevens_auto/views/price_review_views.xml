@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sevens_vehicle_form_price" model="ir.ui.view">
+        <field name="name">sevens.vehicle.form.price</field>
+        <field name="model">sevens.vehicle</field>
+        <field name="inherit_id" ref="view_sevens_vehicle_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_reserve']" position="before">
+                <button name="action_apply_suggested_price" string="Use Suggested Price" type="object"
+                        class="btn-primary" groups="sevens_auto.group_sevens_manager"
+                        invisible="state not in ('draft', 'in_stock') or price_advice not in ('lower', 'raise')"
+                        confirm="Change the asking price to the suggested price?"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="before">
+                <group invisible="state not in ('draft', 'in_stock', 'reserved')">
+                    <group string="Saudi Market">
+                        <field name="market_price" invisible="not market_price"/>
+                        <field name="market_ads" invisible="not market_price"/>
+                        <field name="market_estimated" invisible="not market_estimated"/>
+                        <field name="price_advice" widget="badge" decoration-success="price_advice == 'fine'"
+                               decoration-warning="price_advice in ('raise', 'cost')"
+                               decoration-danger="price_advice == 'lower'"/>
+                    </group>
+                    <group string="Our Price">
+                        <field name="asking_price" string="Asking Now" readonly="1"/>
+                        <field name="market_gap_pct" invisible="not market_price or not asking_price"/>
+                        <field name="suggested_price" invisible="not market_price"/>
+                        <field name="days_in_stock" invisible="state == 'draft'"/>
+                    </group>
+                    <div class="alert alert-warning" role="alert" colspan="2" invisible="not price_big_gap">
+                        This car is far from the market price. Check its trim and mileage before you change the price.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sevens_vehicle_price_review_list" model="ir.ui.view">
+        <field name="name">sevens.vehicle.price.review.list</field>
+        <field name="model">sevens.vehicle</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="Price Review" create="false" default_order="purchase_date">
+                <field name="display_name" string="Car"/>
+                <field name="branch_id" optional="show"/>
+                <field name="days_in_stock"/>
+                <field name="total_cost" string="Our Cost" optional="show"/>
+                <field name="asking_price" string="Our Price"/>
+                <field name="market_price" invisible="not market_price"/>
+                <field name="market_gap_pct" invisible="not market_price"/>
+                <field name="suggested_price" invisible="not market_price"/>
+                <field name="price_advice" widget="badge" decoration-success="price_advice == 'fine'"
+                       decoration-warning="price_advice in ('raise', 'cost')"
+                       decoration-danger="price_advice == 'lower'"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_sevens_price_review" model="ir.actions.act_window">
+        <field name="name">Price Review</field>
+        <field name="res_model">sevens.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_sevens_vehicle_price_review_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_sevens_vehicle_form')})]"/>
+        <field name="search_view_id" ref="view_sevens_vehicle_search"/>
+        <field name="domain">[('state', '=', 'in_stock'), ('purchase_date', '&lt;', 'today -60d')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No car needs a price review</p>
+            <p>Cars appear here after 60 days in stock.</p>
+        </field>
+    </record>
+
+</odoo>

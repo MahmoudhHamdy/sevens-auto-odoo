@@ -1,6 +1,6 @@
 # Install & run
 
-Tested on Odoo 18/19 Community in Docker, PostgreSQL 16, Windows 11.
+Tested on Odoo 20.0 Community in Docker, PostgreSQL 16, Windows 11.
 
 ---
 
@@ -16,7 +16,7 @@ docker run -d --name odoo --network odoo-net -p 8069:8069 `
   -e HOST=odoo-db -e USER=odoo -e PASSWORD=odoo `
   -v odoo-data:/var/lib/odoo `
   -v "C:/Users/User/GitRepo/sevens-auto-odoo/addons:/mnt/extra-addons" `
-  odoo
+  odoo:20.0
 ```
 
 > The database volume `odoo-db-data` is untouched, so existing databases survive.
@@ -90,7 +90,25 @@ The eight demo users are created with the password `sevens-demo-2026`.
 
 ---
 
-## 5. Run the analysis
+## 5. Load the Saudi market data
+
+The cleaned results are already in `market_data/results/`, so this step is enough:
+
+```powershell
+cd C:\Users\User\GitRepo\sevens-auto-odoo
+python scripts\load_market_data.py --db <database> --username <login>
+```
+
+It asks for the password and replaces the old market data. Vehicles and deals are
+not touched. To rebuild the results from the raw Kaggle files, run
+`market_data\clean_saudi_market.py` first; the README lists the sources.
+
+The dashboard, **Inventory → Price Review** and the suggested price on each car
+need this data.
+
+---
+
+## 6. Run the analysis
 
 ```powershell
 docker exec -i odoo-db psql -U odoo -d <database> < ..\sql\kpi_queries.sql
@@ -101,7 +119,7 @@ graph views of the same figures.
 
 ---
 
-## 6. Connect Power BI (optional)
+## 7. Connect Power BI (optional)
 
 The Odoo container publishes only port 8069; PostgreSQL stays on the internal
 Docker network. Publish the database port once to let Power BI read it:
@@ -131,4 +149,5 @@ and `res_users` as dimensions.
 | `ls /mnt/extra-addons` empty | Drive not shared in Docker Desktop, or wrong host path |
 | Loader: *module is not installed* | Installed into a different database than `--db` |
 | Loader: authentication failed | Wrong master/admin password, or wrong `--db` |
-| Views fail to load after an upgrade | Odoo 17 — see the compatibility note in the README |
+| Module does not install | Odoo older than 20 — see *Other Odoo versions* in the README |
+| Dashboard shows no cars to compare | Market data not loaded (step 5) |
